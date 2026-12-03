@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人工标定 · 金冬天</title>
+<style>
+  :root { --fg:#111418; --muted:#6b7280; --line:#e6e8eb; --bg:#f6f7f9; --accent:#2f6bff; --ok:#12855a; --bad:#c9352b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; font-size:14px; }
+  .wrap { display:grid; grid-template-columns:1fr 300px; gap:16px; padding:16px; min-height:100vh; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; }
+  .stage { position:relative; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(45deg,#fafbfc 25%,transparent 25%,transparent 75%,#fafbfc 75%),
+               linear-gradient(45deg,#fafbfc 25%,#fff 25%,#fff 75%,#fafbfc 75%);
+    background-size:22px 22px; background-position:0 0,11px 11px; min-height:calc(100vh - 32px); padding:14px; }
+  canvas { max-width:100%; max-height:calc(100vh - 60px); border-radius:8px; cursor:crosshair; }
+  .side { padding:18px; display:flex; flex-direction:column; gap:12px; }
+  h1 { font-size:17px; margin:0; }
+  .hint { font-size:12px; color:var(--muted); line-height:1.7; }
+  .status { font-size:12px; padding:8px 12px; border-radius:8px; background:#f1f3f6; color:var(--muted); line-height:1.5; }
+  .status.ok { background:#eaf6f0; color:var(--ok); }
+  .status.bad { background:#fdeeec; color:var(--bad); }
+  .kv { font-size:12px; color:var(--muted); display:flex; justify-content:space-between; }
+  .kv b { color:var(--fg); font-variant-numeric:tabular-nums; }
+  .btnrow { display:flex; gap:8px; }
+  button { flex:1; padding:10px 12px; border-radius:9px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:13px; }
+  button:hover { border-color:#c9d2df; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.ghost { color:var(--muted); }
+  .name { font-size:12px; color:var(--muted); word-break:break-all; }
+  .prog { height:4px; border-radius:2px; background:#eef1f5; overflow:hidden; }
+  .prog i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .done { font-size:12px; color:var(--ok); }
+  @media (max-width: 900px) { .wrap { grid-template-columns:1fr; } .stage { min-height:50vh; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="panel stage">
+    <canvas id="cv"></canvas>
+  </section>
+  <aside class="panel side">
+    <h1>人工标定</h1>
+    <p class="hint">每张图会自动检测人脸并编号。点击“是金冬天”的那张脸即可；没有她请点下方的按钮。标定会自动保存。</p>
+
+    <div class="kv"><span>进度</span><b id="counter">0 / 0</b></div>
+    <div class="prog"><i id="bar"></i></div>
+    <div class="status" id="status">模型加载中…</div>
+    <div class="name" id="name"></div>
+
+    <div class="btnrow">
+      <button id="prev" class="ghost">上一张</button>
+      <button id="skip" class="ghost">跳过</button>
+    </div>
+    <button id="none">这张图里没有金冬天</button>
+    <div class="hint">快捷键：数字键 1-9 = 选第 n 张脸；N = 没有她；← → = 上一张 / 下一张；S = 跳过</div>
+    <div class="done" id="done"></div>
+  </aside>
+</div>
+
+<script src="../js/human.js"></script>
+<script>
+const MANIFEST = new URLSearchParams(location.search).get('manifest') || '../tests/aespa-manifest.json';
+const SAVE_PATH = 'tests/labels.json';
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const counterEl = document.getElementById('counter');
+const barEl = document.getElementById('bar');
+const statusEl = document.getElementById('status');
+const nameEl = document.getElementById('name');
+const doneEl = document.getElementById('done');
+
+let human = null;
+let list = [];
+let labels = {};     // { imgPath: { pick: n, box: [...], vec: [...] } }
+let idx = 0;
+let cur = null;      // { img, faces: [{box, vec, cx, cy}] }
+let busy = false;
+
+const HUMAN_CFG = {
+  modelBasePath: '../models/human/',
+  face: {
+    enabled: true,
+    detector: { modelPath: 'blazeface.json', maxDetected: 32, minConfidence: 0.3, inputSize: 512 },
+    mesh: { enabled: true },
+    description: { enabled: true },
+    emotion: { enabled: false }, iris: { enabled: false },
+    antispoof: { enabled: false }, liveness: { enabled: false },
+    age: { enabled: false }, gender: { enabled: false }
+  },
+  body: { enabled: false }, hand: { enabled: false }, object: { enabled: false }, gesture: { enabled: false }
+};
+
+function setStatus(t, kind) { statusEl.textContent = t; statusEl.className = 'status' + (kind ? ' ' + kind : ''); }
+function loadImage(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
+}
+
+(async () => {
+  try {
+    labels = await (await fetch('../' + SAVE_PATH, { cache: 'no-cache' })).json().catch(() => ({}));
+  } catch (e) { labels = {}; }
+
+  list = await (await fetch(MANIFEST, { cache: 'no-cache' })).json();
+
+  const Ctor = (typeof Human !== 'undefined' && Human.Human) ? Human.Human : Human;
+  human = new Ctor(HUMAN_CFG);
+  await human.load();
+  setStatus('就绪，开始标定', 'ok');
+  const firstMissing = list.findIndex(p => !labels[p]);
+  await show(firstMissing >= 0 ? firstMissing : 0);
+})();
+
+function doneCount() {
+  return list.filter(p => labels[p]).length;
+}
+function updateProgress() {
+  counterEl.textContent = doneCount() + ' / ' + list.length;
+  barEl.style.width = (doneCount() / Math.max(1, list.length)) * 100 + '%';
+  doneEl.textContent = doneCount() === list.length ? '全部标定完成，可以交给 AI 分析了' : '';
+}
+
+async function show(i) {
+  if (busy) return;
+  if (i < 0 || i >= list.length) return;
+  busy = true;
+  idx = i;
+  const p = list[i];
+  nameEl.textContent = p.split('/').pop();
+  setStatus('检测人脸中…');
+  updateProgress();
+
+  let img;
+  try {
+    img = await loadImage('../' + p);
+    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    cv.width = Math.round(img.naturalWidth * scale);
+    cv.height = Math.round(img.naturalHeight * scale);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+
+    const res = await Promise.race([
+      human.detect(cv),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('检测超时，可点“跳过”')), 15000))
+    ]);
+    const faces = (res.face || []).filter(f => f.embedding).map(f => ({
+      box: [f.box[0], f.box[1], f.box[2], f.box[3]],
+      vec: Array.from(f.embedding).map(v => Number(v.toFixed(5)))
+    })).sort((a, b) => a.box[0] - b.box[0]);
+
+    cur = { img, faces };
+    draw();
+    setStatus(faces.length ? '请点击哪张脸是金冬天' : '这张图没检测到人脸，可点“跳过”', faces.length ? 'ok' : 'bad');
+  } catch (e) {
+    console.error(e);
+    if (img) {
+      cur = { img, faces: [] };
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    }
+    setStatus('这张图检测失败：' + e.message + '，可点“跳过”', 'bad');
+  } finally {
+    busy = false;
+  }
+}
+
+function draw() {
+  ctx.drawImage(cur.img, 0, 0, cv.width, cv.height);
+  const saved = labels[list[idx]];
+  const fs = Math.max(18, Math.round(cv.width * 0.022));
+  cur.faces.forEach((f, i) => {
+    const [x, y, w, h] = f.box;
+    const hit = saved && saved.pick === i + 1;
+    ctx.lineWidth = Math.max(2, Math.round(cv.width * 0.003));
+    ctx.strokeStyle = hit ? '#2f6bff' : 'rgba(120,130,145,.85)';
+    ctx.strokeRect(x, y, w, h);
+
+    const label = hit ? (i + 1) + ' 金冬天' : String(i + 1);
+    ctx.font = '600 ' + fs + 'px -apple-system, "Microsoft YaHei", sans-serif';
+    const tw = ctx.measureText(label).width;
+    const pad = Math.round(fs * 0.3);
+    const bh = fs + pad * 2;
+    const by = y - bh < 2 ? y : y - bh;
+    ctx.fillStyle = hit ? '#2f6bff' : 'rgba(70,78,90,.92)';
+    ctx.fillRect(x, by, tw + pad * 2, bh);
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + pad, by + bh / 2);
+  });
+}
+
+async function save() {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch('/__save?path=' + encodeURIComponent(SAVE_PATH), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(labels)
+      });
+      if (r.ok) { setStatus('已保存', 'ok'); return; }
+    } catch (e) { /* 重试 */ }
+    await new Promise(res => setTimeout(res, 300));
+  }
+  setStatus('保存失败：请确认本地服务器在运行，然后刷新页面重试', 'bad');
+}
+
+async function pick(n) {
+  if (!cur) return;
+  const p = list[idx];
+  if (n === 0) {
+    labels[p] = { pick: 0 };
+  } else {
+    const f = cur.faces[n - 1];
+    if (!f) return;
+    labels[p] = { pick: n, box: f.box, vec: f.vec };
+  }
+  updateProgress();
+  await save();
+  setTimeout(() => show(idx + 1), 250);
+}
+
+cv.addEventListener('click', (ev) => {
+  if (!cur) return;
+  const r = cv.getBoundingClientRect();
+  const x = (ev.clientX - r.left) * cv.width / r.width;
+  const y = (ev.clientY - r.top) * cv.height / r.height;
+  const i = cur.faces.findIndex(f => x >= f.box[0] && x <= f.box[0] + f.box[2] && y >= f.box[1] && y <= f.box[1] + f.box[3]);
+  if (i >= 0) pick(i + 1);
+});
+
+document.getElementById('none').onclick = () => pick(0);
+document.getElementById('prev').onclick = () => { busy = false; show(idx - 1); };
+document.getElementById('skip').onclick = () => { busy = false; show(idx + 1); };
+
+window.addEventListener('keydown', (e) => {
+  if (e.key >= '1' && e.key <= '9') pick(Number(e.key));
+  else if (e.key.toLowerCase() === 'n') pick(0);
+  else if (e.key.toLowerCase() === 's') { busy = false; show(idx + 1); }
+  else if (e.key === 'ArrowRight') { busy = false; show(idx + 1); }
+  else if (e.key === 'ArrowLeft') { busy = false; show(idx - 1); }
+});
+</script>
+</body>
+</html>

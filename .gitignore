@@ -1,0 +1,10 @@
+# 原始素材，不上传（体积大、含未使用的 GIF）
+data/idols/aespa/
+
+# 测试与对照图，只留在本地
+tests/
+.screenshots/
+
+# 系统文件
+Thumbs.db
+desktop.ini

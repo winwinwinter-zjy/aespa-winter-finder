@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>导出所有人脸</title></head>
+<body><pre id="out">loading…</pre>
+<script src="../js/human.js"></script>
+<script>
+const out = document.getElementById('out');
+const set = s => { out.textContent = s; };
+const loadImage = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
+(async () => {
+  const labels = await (await fetch('../tests/labels.json', { cache: 'no-cache' })).json();
+  const list = await (await fetch('../tests/aespa-manifest.json', { cache: 'no-cache' })).json();
+  const Ctor = (typeof Human !== 'undefined' && Human.Human) ? Human.Human : Human;
+  const h = new Ctor({
+    modelBasePath: '../models/human/',
+    face: {
+      enabled: true,
+      detector: { modelPath: 'blazeface.json', maxDetected: 32, minConfidence: 0.3, inputSize: 512 },
+      mesh: { enabled: true }, description: { enabled: true },
+      emotion: { enabled: false }, iris: { enabled: false },
+      antispoof: { enabled: false }, liveness: { enabled: false },
+      age: { enabled: false }, gender: { enabled: false }
+    },
+    body: { enabled: false }, hand: { enabled: false }, object: { enabled: false }, gesture: { enabled: false }
+  });
+  await h.load();
+  const all = [];
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    const lab = labels[p];
+    if (!lab || lab.pick === undefined) continue;
+    set('导出 ' + (i + 1) + '/' + list.length);
+    try {
+      const img = await loadImage('../' + p);
+      const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const off = document.createElement('canvas');
+      off.width = Math.round(img.naturalWidth * scale);
+      off.height = Math.round(img.naturalHeight * scale);
+      off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+      const r = await h.detect(off);
+      (r.face || []).filter(f => f.embedding).forEach(f => {
+        const box = [f.box[0], f.box[1], f.box[2], f.box[3]];
+        const cx = box[0] + box[2] / 2, cy = box[1] + box[3] / 2;
+        let y = 0;
+        if (lab.box && cx >= lab.box[0] && cx <= lab.box[0] + lab.box[2] && cy >= lab.box[1] && cy <= lab.box[1] + lab.box[3]) y = 1;
+        all.push({ img: p, box, y, vec: Array.from(f.embedding).map(v => Number(v.toFixed(5))) });
+      });
+    } catch (e) { }
+  }
+  set('faces ' + all.length + ' saving…');
+  const res = await fetch('/__save?path=tests/all-faces.json', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(all) });
+  out.textContent += res.ok ? '\nDONE' : '\nSAVE FAIL';
+})().catch(e => { out.textContent += '\nFATAL ' + e.message; });
+</script></body></html>
