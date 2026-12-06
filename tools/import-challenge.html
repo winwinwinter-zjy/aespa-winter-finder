@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>批量导入合照题库</title>
+<style>
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; padding: 24px; max-width: 860px; margin: auto; background:#f5f7fb; color:#151922; }
+  h1 { font-size: 20px; }
+  .box { background:#fff; border:1px solid #e2e6ee; border-radius:12px; padding:16px; line-height:1.8; font-size:14px; white-space:pre-wrap; }
+  .status { margin-bottom:12px; color:#356dff; font-weight:600; }
+  .done { color:#13845c; }
+</style>
+</head>
+<body>
+<h1>批量导入合照题库</h1>
+<div id="status" class="status">准备中…</div>
+<div id="log" class="box"></div>
+
+<script src="../js/human.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let human, questions = [];
+const HUMAN_CFG = {
+  modelBasePath: '../models/human/',
+  face: {
+    enabled: true,
+    detector: { modelPath:'blazeface.json', maxDetected:32, minConfidence:0.3, inputSize:512 },
+    mesh: { enabled:true }, description: { enabled:true }, emotion:{enabled:false},
+    iris:{enabled:false}, antispoof:{enabled:false}, liveness:{enabled:false}, age:{enabled:false}, gender:{enabled:false}
+  },
+  body:{enabled:false}, hand:{enabled:false}, object:{enabled:false}, gesture:{enabled:false}
+};
+function log(text) { $('log').textContent += text + '\n'; }
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('图片加载失败：' + src));
+    img.src = src;
+  });
+}
+function sourceUrl(source) {
+  return '../' + source.split('/').map(encodeURIComponent).join('/');
+}
+async function saveQuestions() {
+  const response = await fetch('/__challenge/questions', {
+    method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(questions)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || '保存题库失败');
+  return data;
+}
+async function run() {
+  try {
+    const Ctor = Human.Human || Human;
+    human = new Ctor(HUMAN_CFG);
+    await human.load();
+    const state = await (await fetch('/__challenge/state')).json();
+    questions = state.questions;
+    const manifest = await (await fetch('../tests/challenge-import-manifest.json')).json();
+    const labels = await (await fetch('../tests/labels.json')).json();
+    const usedSources = new Set(questions.map(q => q.sourcePath).filter(Boolean));
+    const seenIds = new Set(questions.map(q => q.id));
+    let imported = 0, pending = 0, known = 0, singles = 0, noFace = 0, noWinter = 0, skipped = 0, errors = 0;
+
+    for (const source of manifest) {
+      try {
+        if (usedSources.has(source)) { skipped++; continue; }
+        const img = await loadImage(sourceUrl(source));
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const result = await Promise.race([
+          human.detect(canvas),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('检测超时')), 15000))
+        ]);
+        const faces = (result.face || []).filter(f => f.embedding).map(f => ({ box:f.box.slice() })).sort((a,b) => a.box[0]-b.box[0]);
+        const knownGroup = source.startsWith('tests/aespa/') || source.startsWith('tests/update/');
+        if (faces.length === 0) { noFace++; log('未检测到人脸，跳过：' + source); continue; }
+        if (!knownGroup && faces.length < 2) { singles++; log('单人照，跳过：' + source); continue; }
+        const label = labels[source];
+        if (label && label.pick === 0) { noWinter++; log('已标注无金冬天，跳过：' + source); continue; }
+
+        const blob = await (await fetch(sourceUrl(source))).blob();
+        const upload = await (await fetch('/__challenge/image', { method:'POST', headers:{'Content-Type':blob.type}, body:blob })).json();
+        let answerIndex = null;
+        if (label && label.pick > 0 && label.box) {
+          const target = faces.filter(f => {
+            const cx = f.box[0] + f.box[2]/2, cy = f.box[1] + f.box[3]/2;
+            return cx >= label.box[0] && cx <= label.box[0]+label.box[2] && cy >= label.box[1] && cy <= label.box[1]+label.box[3];
+          }).map(f => ({f, d:(f.box[0]+f.box[2]/2-(label.box[0]+label.box[2]/2))**2 + (f.box[1]+f.box[3]/2-(label.box[1]+label.box[3]/2))**2})).sort((a,b)=>a.d-b.d)[0];
+          if (target) answerIndex = faces.indexOf(target.f);
+        }
+        let id = upload.id;
+        while (seenIds.has(id)) id = upload.id + '-' + Math.random().toString(36).slice(2,7);
+        seenIds.add(id);
+        questions.push({ id, src:upload.src, answerIndex, difficulty:'normal', hint:'', sourcePath:source });
+        usedSources.add(source);
+        imported++;
+        if (answerIndex === null) pending++; else known++;
+        log('导入：' + source + ' -> ' + id + (answerIndex===null?'（待选答案）':'（答案已带入）'));
+        if (imported % 5 === 0) { await saveQuestions(); log('已分批保存 ' + imported + ' 张'); }
+      } catch (e) {
+        errors++;
+        log('错误：' + source + '：' + e.message);
+      }
+    }
+    await saveQuestions();
+    const finalState = await (await fetch('/__challenge/state')).json();
+    const active = finalState.questions.filter(q => Number.isInteger(q.answerIndex) && q.answerIndex >= 0).length;
+    $('status').className = 'status done';
+    $('status').textContent = 'DONE';
+    log('\n=== 完成 ===');
+    log('题目总数：' + finalState.questions.length);
+    log('可参与挑战（有答案）：' + active);
+    log('待选答案：' + finalState.questions.filter(q => q.answerIndex === null).length);
+    log('本次导入：' + imported + '（其中带入答案 ' + known + '，待选 ' + pending + '）');
+    log('单人照跳过：' + singles + '，无人脸跳过：' + noFace + '，无金冬天跳过：' + noWinter + '，已存在跳过：' + skipped + '，错误：' + errors);
+  } catch (e) {
+    $('status').textContent = '失败';
+    log('致命错误：' + e.message);
+  }
+}
+run();
+</script>
+</body>
+</html>

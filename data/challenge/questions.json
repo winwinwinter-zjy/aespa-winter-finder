@@ -1,0 +1,603 @@
+[
+  {
+    "id": "challenge-beach-01",
+    "src": "./data/challenge/challenge-beach-01.png",
+    "answerIndex": 0,
+    "difficulty": "hard",
+    "hint": "海边自拍里，最左边穿牛仔衣的是她。"
+  },
+  {
+    "id": "challenge-beach-02",
+    "src": "./data/challenge/challenge-beach-02.png",
+    "answerIndex": 0,
+    "difficulty": "hard",
+    "hint": "两位都很像，注意左侧牛仔衣的五官。"
+  },
+  {
+    "id": "challenge-group-hands",
+    "src": "./data/challenge/challenge-group-hands.png",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "她在后排，双手比耶。"
+  },
+  {
+    "id": "challenge-pink-stage",
+    "src": "./data/challenge/challenge-pink-stage.png",
+    "answerIndex": 2,
+    "difficulty": "normal",
+    "hint": "粉色舞台照里，她是中间偏右的白发成员。"
+  },
+  {
+    "id": "challenge-cafe-closed",
+    "src": "./data/challenge/challenge-cafe-closed.png",
+    "answerIndex": 1,
+    "difficulty": "easy",
+    "hint": "合照里有一位闭着眼，也要认出来。"
+  },
+  {
+    "id": "challenge-stickers",
+    "src": "./data/challenge/challenge-stickers.png",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": "贴纸挡住了部分脸，但发型和位置能帮助判断。"
+  },
+  {
+    "id": "challenge-two-blonde",
+    "src": "./data/challenge/challenge-two-blonde.webp",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "这张有两位金发成员，最容易认错。"
+  },
+  {
+    "id": "challenge-stage-01",
+    "src": "./data/challenge/challenge-stage-01.jpg",
+    "answerIndex": 0,
+    "difficulty": "easy",
+    "hint": "舞台合照中找最有 Winter 特征的正脸。"
+  },
+  {
+    "id": "challenge-event-01",
+    "src": "./data/challenge/challenge-event-01.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "活动合照，不要只按位置判断。"
+  },
+  {
+    "id": "challenge-mxbnttvg-ed7c1b",
+    "src": "./data/challenge/challenge-mxbnttvg-ed7c1b.webp",
+    "answerIndex": 1,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_001.webp"
+  },
+  {
+    "id": "challenge-mxbntudk-26b755",
+    "src": "./data/challenge/challenge-mxbntudk-26b755.webp",
+    "answerIndex": 0,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_002.webp"
+  },
+  {
+    "id": "challenge-mxbntuxd-c96784",
+    "src": "./data/challenge/challenge-mxbntuxd-c96784.webp",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_003.webp"
+  },
+  {
+    "id": "challenge-mxbntv7w-a11283",
+    "src": "./data/challenge/challenge-mxbntv7w-a11283.webp",
+    "answerIndex": 2,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_004.webp"
+  },
+  {
+    "id": "challenge-mxbntvl2-072f09",
+    "src": "./data/challenge/challenge-mxbntvl2-072f09.webp",
+    "answerIndex": 3,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_005.webp"
+  },
+  {
+    "id": "challenge-mxbntvy8-47fc8c",
+    "src": "./data/challenge/challenge-mxbntvy8-47fc8c.webp",
+    "answerIndex": 2,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_006.webp"
+  },
+  {
+    "id": "challenge-mxbntwbw-5087a9",
+    "src": "./data/challenge/challenge-mxbntwbw-5087a9.webp",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_007.webp"
+  },
+  {
+    "id": "challenge-mxbntwkm-22d159",
+    "src": "./data/challenge/challenge-mxbntwkm-22d159.webp",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_008.webp"
+  },
+  {
+    "id": "challenge-mxbntwtg-272b50",
+    "src": "./data/challenge/challenge-mxbntwtg-272b50.webp",
+    "answerIndex": 1,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_009.webp"
+  },
+  {
+    "id": "challenge-mxbntxax-f6e39f",
+    "src": "./data/challenge/challenge-mxbntxax-f6e39f.webp",
+    "answerIndex": 3,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_010.webp"
+  },
+  {
+    "id": "challenge-mxbntxog-1001ee",
+    "src": "./data/challenge/challenge-mxbntxog-1001ee.webp",
+    "answerIndex": 2,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_011.webp"
+  },
+  {
+    "id": "challenge-mxbnty3n-40a011",
+    "src": "./data/challenge/challenge-mxbnty3n-40a011.webp",
+    "answerIndex": 0,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_012.webp"
+  },
+  {
+    "id": "challenge-mxbntyxo-8a8ab5",
+    "src": "./data/challenge/challenge-mxbntyxo-8a8ab5.webp",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_013.webp"
+  },
+  {
+    "id": "challenge-mxbntzkp-f2490b",
+    "src": "./data/challenge/challenge-mxbntzkp-f2490b.webp",
+    "answerIndex": 2,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_014.webp"
+  },
+  {
+    "id": "challenge-mxbntzxy-fa5356",
+    "src": "./data/challenge/challenge-mxbntzxy-fa5356.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_015.webp"
+  },
+  {
+    "id": "challenge-mxbnu0ba-0b835e",
+    "src": "./data/challenge/challenge-mxbnu0ba-0b835e.webp",
+    "answerIndex": 3,
+    "difficulty": "hard",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_016.webp"
+  },
+  {
+    "id": "challenge-mxbnu0q0-8964e4",
+    "src": "./data/challenge/challenge-mxbnu0q0-8964e4.webp",
+    "answerIndex": 3,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_017.webp"
+  },
+  {
+    "id": "challenge-mxbnu14r-3522a0",
+    "src": "./data/challenge/challenge-mxbnu14r-3522a0.webp",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_019.webp"
+  },
+  {
+    "id": "challenge-mxbnu1d8-d053a0",
+    "src": "./data/challenge/challenge-mxbnu1d8-d053a0.webp",
+    "answerIndex": 2,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_020.webp"
+  },
+  {
+    "id": "challenge-mxbnu1xo-cdd0ad",
+    "src": "./data/challenge/challenge-mxbnu1xo-cdd0ad.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_021.webp"
+  },
+  {
+    "id": "challenge-mxbnu2cn-2c07c4",
+    "src": "./data/challenge/challenge-mxbnu2cn-2c07c4.webp",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_022.webp"
+  },
+  {
+    "id": "challenge-mxbnu2t7-1976ab",
+    "src": "./data/challenge/challenge-mxbnu2t7-1976ab.webp",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_023.webp"
+  },
+  {
+    "id": "challenge-mxbnu33c-b46f86",
+    "src": "./data/challenge/challenge-mxbnu33c-b46f86.webp",
+    "answerIndex": 2,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_024.webp"
+  },
+  {
+    "id": "challenge-mxbnu3ej-88fdd0",
+    "src": "./data/challenge/challenge-mxbnu3ej-88fdd0.webp",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_025.webp"
+  },
+  {
+    "id": "challenge-mxbnu3nd-9b8da2",
+    "src": "./data/challenge/challenge-mxbnu3nd-9b8da2.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_026.webp"
+  },
+  {
+    "id": "challenge-mxbnu402-2cd0b1",
+    "src": "./data/challenge/challenge-mxbnu402-2cd0b1.webp",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_027.webp"
+  },
+  {
+    "id": "challenge-mxbnu4gg-707d3a",
+    "src": "./data/challenge/challenge-mxbnu4gg-707d3a.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_028.webp"
+  },
+  {
+    "id": "challenge-mxbnu4v7-e2193a",
+    "src": "./data/challenge/challenge-mxbnu4v7-e2193a.webp",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_029.webp"
+  },
+  {
+    "id": "challenge-mxbnu58d-a278cd",
+    "src": "./data/challenge/challenge-mxbnu58d-a278cd.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_030.webp"
+  },
+  {
+    "id": "challenge-mxbnu5th-898a5a",
+    "src": "./data/challenge/challenge-mxbnu5th-898a5a.webp",
+    "answerIndex": 2,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_031.webp"
+  },
+  {
+    "id": "challenge-mxbnu6es-26d197",
+    "src": "./data/challenge/challenge-mxbnu6es-26d197.webp",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_032.webp"
+  },
+  {
+    "id": "challenge-mxbnu73x-f9954c",
+    "src": "./data/challenge/challenge-mxbnu73x-f9954c.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_033.webp"
+  },
+  {
+    "id": "challenge-mxbnu7p1-6f3106",
+    "src": "./data/challenge/challenge-mxbnu7p1-6f3106.webp",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_034.webp"
+  },
+  {
+    "id": "challenge-mxbnu87q-cc5bef",
+    "src": "./data/challenge/challenge-mxbnu87q-cc5bef.webp",
+    "answerIndex": 1,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_035.webp"
+  },
+  {
+    "id": "challenge-mxbnu8pt-a8cbaf",
+    "src": "./data/challenge/challenge-mxbnu8pt-a8cbaf.webp",
+    "answerIndex": 3,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_036.webp"
+  },
+  {
+    "id": "challenge-mxbnu985-7cf826",
+    "src": "./data/challenge/challenge-mxbnu985-7cf826.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_037.webp"
+  },
+  {
+    "id": "challenge-mxbnu9oy-358b26",
+    "src": "./data/challenge/challenge-mxbnu9oy-358b26.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_038.webp"
+  },
+  {
+    "id": "challenge-mxbnua8d-937404",
+    "src": "./data/challenge/challenge-mxbnua8d-937404.webp",
+    "answerIndex": 2,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_041.webp"
+  },
+  {
+    "id": "challenge-mxbnuahb-d28f86",
+    "src": "./data/challenge/challenge-mxbnuahb-d28f86.webp",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_042.webp"
+  },
+  {
+    "id": "challenge-mxbnuasa-2e8f82",
+    "src": "./data/challenge/challenge-mxbnuasa-2e8f82.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_043.webp"
+  },
+  {
+    "id": "challenge-mxbnub81-88d7b0",
+    "src": "./data/challenge/challenge-mxbnub81-88d7b0.webp",
+    "answerIndex": 2,
+    "difficulty": "hard",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_044.webp"
+  },
+  {
+    "id": "challenge-mxbnucdw-87dd82",
+    "src": "./data/challenge/challenge-mxbnucdw-87dd82.webp",
+    "answerIndex": 3,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_045.webp"
+  },
+  {
+    "id": "challenge-mxbnucz7-40a4d4",
+    "src": "./data/challenge/challenge-mxbnucz7-40a4d4.webp",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_046.webp"
+  },
+  {
+    "id": "challenge-mxbnud87-de237f",
+    "src": "./data/challenge/challenge-mxbnud87-de237f.jpg",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_048.jpg"
+  },
+  {
+    "id": "challenge-mxbnufkg-403b5c",
+    "src": "./data/challenge/challenge-mxbnufkg-403b5c.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/aespa/aespa_056.jpg"
+  },
+  {
+    "id": "challenge-mxbnugm9-9cc120",
+    "src": "./data/challenge/challenge-mxbnugm9-9cc120.jpg",
+    "answerIndex": 1,
+    "difficulty": "hard",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_2588.jpeg"
+  },
+  {
+    "id": "challenge-mxbnugwz-a0c462",
+    "src": "./data/challenge/challenge-mxbnugwz-a0c462.jpg",
+    "answerIndex": 3,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_2590.jpeg"
+  },
+  {
+    "id": "challenge-mxbnuh6m-cbde76",
+    "src": "./data/challenge/challenge-mxbnuh6m-cbde76.jpg",
+    "answerIndex": 3,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_2591.jpeg"
+  },
+  {
+    "id": "challenge-mxbnuhnt-69e17b",
+    "src": "./data/challenge/challenge-mxbnuhnt-69e17b.jpg",
+    "answerIndex": 0,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_2592.jpeg"
+  },
+  {
+    "id": "challenge-mxbnui2s-ace9ff",
+    "src": "./data/challenge/challenge-mxbnui2s-ace9ff.jpg",
+    "answerIndex": 0,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_2593.jpeg"
+  },
+  {
+    "id": "challenge-mxbnuilu-237a8b",
+    "src": "./data/challenge/challenge-mxbnuilu-237a8b.jpg",
+    "answerIndex": 1,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_2606.jpeg"
+  },
+  {
+    "id": "challenge-mxbnuj3w-493de5",
+    "src": "./data/challenge/challenge-mxbnuj3w-493de5.webp",
+    "answerIndex": 1,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_6524等50项文件/IMG_6531.WEBP"
+  },
+  {
+    "id": "challenge-mxbnujc0-688b30",
+    "src": "./data/challenge/challenge-mxbnujc0-688b30.webp",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_6524等50项文件/IMG_6563.WEBP"
+  },
+  {
+    "id": "challenge-mxbnujkw-cfc958",
+    "src": "./data/challenge/challenge-mxbnujkw-cfc958.webp",
+    "answerIndex": 3,
+    "difficulty": "easy",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_6524等50项文件/IMG_6564.WEBP"
+  },
+  {
+    "id": "challenge-mxbnuk3z-f4fc45",
+    "src": "./data/challenge/challenge-mxbnuk3z-f4fc45.webp",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": "",
+    "sourcePath": "tests/女团日常照片合集/IMG_6586.WEBP"
+  },
+  {
+    "id": "challenge-mxboer83-96d0ce",
+    "src": "./data/challenge/challenge-mxboer83-96d0ce.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxboext1-54ba9d",
+    "src": "./data/challenge/challenge-mxboext1-54ba9d.jpg",
+    "answerIndex": 0,
+    "difficulty": "hard",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbof771-7be652",
+    "src": "./data/challenge/challenge-mxbof771-7be652.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbofb96-041424",
+    "src": "./data/challenge/challenge-mxbofb96-041424.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbofksp-07a1ba",
+    "src": "./data/challenge/challenge-mxbofksp-07a1ba.jpg",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbofozc-f52be4",
+    "src": "./data/challenge/challenge-mxbofozc-f52be4.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxboftfz-6469fb",
+    "src": "./data/challenge/challenge-mxboftfz-6469fb.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbofxds-3fa6f2",
+    "src": "./data/challenge/challenge-mxbofxds-3fa6f2.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbog0y3-1b2f3a",
+    "src": "./data/challenge/challenge-mxbog0y3-1b2f3a.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbog4eb-3c9244",
+    "src": "./data/challenge/challenge-mxbog4eb-3c9244.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbog7y9-4df195",
+    "src": "./data/challenge/challenge-mxbog7y9-4df195.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbogilq-2f4efa",
+    "src": "./data/challenge/challenge-mxbogilq-2f4efa.jpg",
+    "answerIndex": 2,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxboglt1-156a2d",
+    "src": "./data/challenge/challenge-mxboglt1-156a2d.jpg",
+    "answerIndex": 1,
+    "difficulty": "normal",
+    "hint": ""
+  },
+  {
+    "id": "challenge-mxbogpof-826670",
+    "src": "./data/challenge/challenge-mxbogpof-826670.jpg",
+    "answerIndex": 0,
+    "difficulty": "normal",
+    "hint": ""
+  }
+]

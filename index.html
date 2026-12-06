@@ -3,86 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>金冬天识别器 · v2</title>
+<title>寻找叽米蒸</title>
 <style>
   :root {
-    --fg:#111418; --muted:#6b7280; --line:#e6e8eb; --bg:#f6f7f9;
-    --panel:#ffffff; --accent:#2f6bff; --ok:#12855a; --bad:#c9352b;
+    --fg:#4a3a26; --muted:#8d7a5f; --line:#f0e2c6; --bg:#fdf6e6;
+    --panel:#fffdf6; --accent:#e8a23a; --accent-2:#f4cb70;
+    --ok:#4c8a5f; --bad:#c06a55; --gold:#d9941f;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--fg);
+    margin: 0; color: var(--fg);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 10% 6%, rgba(255,208,120,.40), transparent 40%),
+      radial-gradient(circle at 92% 4%, rgba(255,231,180,.55), transparent 38%),
+      radial-gradient(rgba(226,182,102,.38) 2.4px, transparent 2.6px),
+      radial-gradient(rgba(255,255,255,.95) 2.4px, transparent 2.6px);
+    background-size: auto, auto, 28px 28px, 28px 28px;
+    background-position: 0 0, 0 0, 0 0, 14px 14px;
+    background-attachment: fixed;
     font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
     font-size: 14px;
   }
+  #deco { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  #deco img {
+    position: absolute; opacity: .55; user-select: none;
+    filter: drop-shadow(0 8px 12px rgba(198,158,86,.20));
+    animation: jimiBob 9s ease-in-out infinite;
+  }
+  @keyframes jimiBob {
+    0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+    50% { transform: translateY(-10px) rotate(calc(var(--rot, 0deg) + 4deg)); }
+  }
   .app {
-    display: grid; grid-template-columns: 360px 1fr;
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 380px 1fr;
     gap: 16px; padding: 16px; min-height: 100vh; align-items: stretch;
   }
   .panel {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 14px;
+    background: rgba(255,253,246,.94); border: 1px solid var(--line);
+    border-radius: 18px; box-shadow: 0 16px 36px rgba(186,145,72,.14);
+    backdrop-filter: blur(3px);
   }
-  /* 左侧操作区 */
   .side { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-  h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
-  .sub { font-size: 12px; color: var(--muted); margin: 4px 0 0; line-height: 1.6; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: .6px; color:#a9731f; }
+  .sub { font-size: 12px; color: var(--muted); margin: 5px 0 0; line-height: 1.6; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 5px; border-radius: 13px; background:#f7ecd5; }
+  .tab { text-align:center; padding:10px 8px; border-radius:9px; cursor:pointer; color:var(--muted); font-weight:600; }
+  .tab.active { background:#fffdf6; color:#b8791d; box-shadow:0 4px 12px rgba(216,169,88,.28); }
+  .mode { display: none; flex-direction: column; gap: 14px; }
+  .mode.active { display: flex; }
   .status {
-    font-size: 12px; padding: 7px 12px; border-radius: 8px;
-    background: #f1f3f6; color: var(--muted); line-height: 1.5;
+    font-size: 12px; padding: 9px 12px; border-radius: 10px;
+    background: #f8f1e2; color: var(--muted); line-height: 1.5;
   }
-  .status.ok { background: #eaf6f0; color: var(--ok); }
-  .status.bad { background: #fdeeec; color: var(--bad); }
+  .status.ok { background: #f2f7e9; color: #5b7f3f; }
+  .status.bad { background: #fdeee8; color: var(--bad); }
   .btn {
-    display: block; text-align: center; padding: 12px 16px; border-radius: 10px;
-    background: var(--accent); color: #fff; font-weight: 500; cursor: pointer;
-    user-select: none;
+    display: block; text-align: center; padding: 12px 16px; border-radius: 11px;
+    background: linear-gradient(135deg,var(--accent),var(--accent-2)); color: #4a3413;
+    font-weight: 700; cursor: pointer; user-select: none; border:0;
+    box-shadow: 0 6px 14px rgba(222,171,84,.30);
   }
+  .btn.secondary { background:#f8f1e2; color:#7a6338; box-shadow:none; }
+  .btn.ghost { background:#fffdf6; color:#b8791d; border:1px solid #eedcb8; box-shadow:none; }
   .btn:active { transform: translateY(1px); }
-  .btn[aria-disabled="true"] { background: #b9c4d6; cursor: default; }
+  .btn[aria-disabled="true"] { background: #e8ddc6; color:#a4977c; cursor: default; box-shadow:none; }
+  .btnrow { display:flex; gap:8px; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .row label { font-size: 12px; color: var(--muted); }
   .row output { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--fg); }
   input[type=range] { width: 100%; accent-color: var(--accent); }
   .verdict {
-    padding: 14px; border-radius: 10px; background: #f4f6fa;
-    font-size: 15px; font-weight: 600; line-height: 1.5;
+    padding: 14px; border-radius: 12px; background: #faf5e9;
+    font-size: 15px; font-weight: 700; line-height: 1.5;
   }
-  .verdict.hit { background: #eaf1ff; color: var(--accent); }
-  .verdict.miss { background: #f6f7f9; color: var(--muted); }
+  .verdict.hit { background: #fdf1d4; color: #a9721a; }
+  .verdict.miss { background: #f8f4ea; color: var(--muted); }
+  .verdict.good { background:#eef7ea; color: #4c8a5f; }
   .verdict small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .stat { background:#faf5e9; border:1px solid var(--line); border-radius:11px; padding:10px; }
+  .stat span { display:block; font-size:11px; color:var(--muted); }
+  .stat b { display:block; font-size:18px; margin-top:3px; font-variant-numeric:tabular-nums; color:#8a621f; }
+  .summary { display:none; background:linear-gradient(135deg,rgba(244,203,112,.35),rgba(255,246,219,.7)); border-radius:13px; padding:14px; }
+  .summary.show { display:block; }
+  .summary h2 { margin:0 0 6px; font-size:18px; }
+  .summary p { margin:0; color:var(--muted); line-height:1.6; font-size:12px; }
   .list { display: flex; flex-direction: column; gap: 8px; }
   .item {
     display: flex; justify-content: space-between; gap: 8px;
     font-size: 12px; padding: 9px 12px; border-radius: 8px;
-    border: 1px solid var(--line); background: #fff;
+    border: 1px solid var(--line); background: #fffdf6;
     font-variant-numeric: tabular-nums;
   }
   .item b { font-weight: 600; }
-  .item.hit { border-color: #c8d8ff; background: #f7faff; }
+  .item.hit { border-color: #f0d79e; background: #fff8e8; }
   .spacer { flex: 1; }
   .note { font-size: 11px; color: var(--muted); line-height: 1.7; }
-  /* 右侧大屏预览 */
   .stage {
     position: relative; overflow: hidden; display: flex;
     align-items: center; justify-content: center;
     background:
-      linear-gradient(45deg, #fafbfc 25%, transparent 25%, transparent 75%, #fafbfc 75%),
-      linear-gradient(45deg, #fafbfc 25%, #fff 25%, #fff 75%, #fafbfc 75%);
+      linear-gradient(45deg, #fffdf3 25%, transparent 25%, transparent 75%, #fffdf3 75%),
+      linear-gradient(45deg, #fffdf3 25%, #fffdf9 25%, #fffdf9 75%, #fffdf3 75%);
     background-size: 22px 22px; background-position: 0 0, 11px 11px;
     min-height: calc(100vh - 32px); padding: 18px;
   }
-  .stage canvas { max-width: 100%; max-height: calc(100vh - 70px); display: none; border-radius: 8px; }
+  .stage canvas { position: relative; z-index: 2; max-width: 100%; max-height: calc(100vh - 70px); display: none; border-radius: 12px; cursor: crosshair; box-shadow: 0 10px 26px rgba(196,158,88,.18); }
   .stage.has canvas { display: block; }
+  #stageDeco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  #stageDeco img {
+    position: absolute; opacity: .55; user-select: none;
+    filter: drop-shadow(0 8px 12px rgba(198,158,86,.18));
+    animation: jimiBob 9s ease-in-out infinite;
+  }
   .placeholder {
-    text-align: center; color: #9aa3af; font-size: 13px; line-height: 1.9;
-    border: 1.5px dashed #d8dde4; border-radius: 12px; padding: 46px 28px;
+    position: relative; z-index: 1;
+    text-align: center; color: #b3a184; font-size: 13px; line-height: 1.9;
+    border: 1.5px dashed #ecd9b0; border-radius: 14px; padding: 46px 28px; max-width:420px;
+    background: rgba(255,253,246,.78);
   }
   .stage.has .placeholder { display: none; }
+  .stage .hint-badge {
+    position:absolute; top:14px; left:50%; transform:translateX(-50%);
+    background:rgba(74,58,38,.80); color:#fff6e0; padding:7px 13px; border-radius:999px; font-size:12px;
+    display:none; max-width:calc(100% - 40px); text-align:center;
+  }
+  .stage.show-hint .hint-badge { display:block; }
   .progress {
     position: absolute; left: 0; top: 0; height: 3px; width: 0;
-    background: var(--accent); transition: width .2s ease;
+    background: linear-gradient(90deg,var(--accent),var(--accent-2)); transition: width .2s ease;
+  }
+  .loading {
+    position: absolute; inset: 0; z-index: 5; display: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: rgba(253,246,230,.94); color: var(--muted); font-size: 13px; letter-spacing: 2px;
+    border-radius: inherit;
+  }
+  .stage.loading .loading { display: flex; }
+  .stage.loading canvas { visibility: hidden; }
+  .stage.loading .placeholder { display: none; }
+  .spinner {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 4px solid #efe0b8; border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* 结算动画 */
+  .stage canvas { transition: opacity .45s ease; }
+  .stage.finishing canvas { opacity: 0; }
+  .stage.finishing .placeholder { display: none; }
+  .result {
+    position: absolute; inset: 0; z-index: 6; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .result.show { display: flex; }
+  .result-card {
+    position: relative; z-index: 2; min-width: 270px; max-width: 92%;
+    background: rgba(255,252,244,.97); border: 1px solid #efdfb6; border-radius: 20px;
+    box-shadow: 0 22px 60px rgba(120,86,20,.22);
+    padding: 26px 30px 24px; text-align: center;
+    animation: resultPop .55s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @keyframes resultPop {
+    from { opacity: 0; transform: translateY(22px) scale(.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .result-tag {
+    display: inline-block; font-size: 11px; letter-spacing: 3px; color: var(--muted);
+    background: #f6ecd2; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px;
+  }
+  .result-card h2 { margin: 0 0 12px; font-size: 22px; color: #6b4a12; }
+  .result-score { display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+  .result-score b { font-size: 44px; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .result-score b.lose { color: #b9a06a; }
+  .result-score span { font-size: 26px; color: #c9b78d; }
+  .result-names { display: flex; justify-content: center; gap: 62px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .result-rows { font-size: 12.5px; color: #6b5a3a; line-height: 1.9; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+  .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+  .confetti i {
+    position: absolute; top: -14px; width: 8px; height: 12px; border-radius: 2px; opacity: .9;
+    animation: confettiFall linear infinite;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+    12% { opacity: .95; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
   }
   @media (max-width: 900px) {
     .app { grid-template-columns: 1fr; }
@@ -92,28 +200,56 @@
 </style>
 </head>
 <body>
+<div id="deco"></div>
 <div class="app">
   <aside class="panel side">
     <div>
-      <h1>金冬天识别器</h1>
-      <p class="sub">上传一张 aespa 合照，标出哪张脸是 Winter。</p>
+      <h1>寻找叽米蒸</h1>
+      <p class="sub">在合照里找出叽米蒸（金冬天 Winter）。可以上传照片让 AI 找，也可以挑战内置题库，和 AI 比谁眼力好。</p>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="tab-free">自由识别</div>
+      <div class="tab" id="tab-challenge">认人挑战</div>
     </div>
 
     <div id="status" class="status">模型加载中…</div>
 
-    <label class="btn" id="pick" aria-disabled="true">
-      上传合照
-      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-    </label>
+    <div id="mode-free" class="mode active">
+      <label class="btn" id="pick" aria-disabled="true">
+        上传合照
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      </label>
 
-    <div class="row">
-      <label for="th">判定阈值</label>
-      <output id="thv">0.30</output>
+      <div class="row">
+        <label for="th">判定阈值</label>
+        <output id="thv">0.40</output>
+      </div>
+      <input id="th" type="range" min="0.15" max="0.95" step="0.01" value="0.40">
+
+      <div id="verdict" class="verdict">等待上传</div>
+      <div id="list" class="list"></div>
     </div>
-    <input id="th" type="range" min="0.15" max="0.45" step="0.01" value="0.30">
 
-    <div id="verdict" class="verdict">等待上传</div>
-    <div id="list" class="list"></div>
+    <div id="mode-challenge" class="mode">
+      <button class="btn" id="start-challenge">开始挑战（10 题）</button>
+
+      <div class="grid">
+        <div class="stat"><span>进度</span><b id="ch-progress">0 / 10</b></div>
+        <div class="stat"><span>你的得分</span><b id="ch-user">0</b></div>
+        <div class="stat"><span>AI 得分</span><b id="ch-ai">0</b></div>
+        <div class="stat"><span>用时 你/AI</span><b id="ch-time">0s / 0s</b></div>
+      </div>
+
+      <div id="ch-verdict" class="verdict miss">点击“开始挑战”，从题库随机抽题。</div>
+      <div class="summary" id="ch-summary"></div>
+
+      <div class="btnrow">
+        <button class="btn secondary" id="ch-next" style="display:none">下一题</button>
+        <button class="btn ghost" id="ch-restart">再来一局</button>
+      </div>
+      <p class="note">挑战题内置答案，不需要上传照片；AI 预测仍使用本地模型实时计算。<br><a href="./tools/challenge-admin.html" style="color:var(--accent)">本地管理题库：整理、增删图片</a></p>
+    </div>
 
     <div class="spacer"></div>
     <p class="note" id="note">参考照片：0 张</p>
@@ -121,11 +257,25 @@
 
   <section class="panel stage" id="stage">
     <div class="progress" id="progress"></div>
-    <div class="placeholder">
-      这里显示识别结果<br>
-      上传一张 aespa 合照，金冬天会被框出并标注
+    <div id="stageDeco"></div>
+    <div class="hint-badge" id="hint-badge"></div>
+    <div class="placeholder" id="placeholder">
+      这里显示识别或挑战结果<br>
+      自由模式可上传合照；挑战模式会随机出题
     </div>
     <canvas id="canvas"></canvas>
+    <div class="loading" id="loading"><div class="spinner"></div><div>loading...</div></div>
+    <div class="result" id="result">
+      <div class="confetti" id="confetti"></div>
+      <div class="result-card">
+        <div class="result-tag">挑战结算</div>
+        <h2 id="r-title">挑战结束</h2>
+        <div class="result-score"><b id="r-user">0</b><span>:</span><b id="r-ai" class="lose">0</b></div>
+        <div class="result-names"><span>你的得分</span><span>AI 得分</span></div>
+        <div class="result-rows" id="r-rows"></div>
+        <button class="btn" id="r-again">再来一局</button>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -135,7 +285,9 @@ const REF_DIR = './data/idols/winter/';
 const REF_MANIFEST = REF_DIR + 'manifest.json';
 const REF_DESC = REF_DIR + 'human-descriptors.json';
 const CLF_DESC = REF_DIR + 'classifier.json';
+const CHALLENGE_QUESTIONS = './data/challenge/questions.json';
 const MAX_SIDE = 1600;
+const ROUND_SIZE = 10;
 
 const statusEl = document.getElementById('status');
 const verdictEl = document.getElementById('verdict');
@@ -149,12 +301,29 @@ const pickEl = document.getElementById('pick');
 const fileEl = document.getElementById('file');
 const thEl = document.getElementById('th');
 const thvEl = document.getElementById('thv');
+const placeholderEl = document.getElementById('placeholder');
+const hintBadgeEl = document.getElementById('hint-badge');
+const chVerdictEl = document.getElementById('ch-verdict');
+const chSummaryEl = document.getElementById('ch-summary');
+const chProgressEl = document.getElementById('ch-progress');
+const chUserEl = document.getElementById('ch-user');
+const chAiEl = document.getElementById('ch-ai');
+const chTimeEl = document.getElementById('ch-time');
+const chNextEl = document.getElementById('ch-next');
 
-let refs = [];          // [{ name, vec }]
-let clf = null;         // 用人工标注训练的分类器
+let refs = [];
+let clf = null;
 let human = null;
-let last = null;        // { items: [{box, distance}] }
-let lastImage = null;   // 当前合照，阈值变化时用来重绘
+let mode = 'free';
+let last = null;
+let lastImage = null;
+let challengeQuestions = [];
+let challengeAll = [];
+let challengeRound = [];
+let autoNextTimer = 0;
+let challengeIndex = 0;
+let challengeStats = null;
+let currentChallenge = null;
 
 const HUMAN_CFG = {
   modelBasePath: './models/human/',
@@ -177,15 +346,16 @@ function setStatus(text, kind) {
 function setProgress(ratio) {
   progressEl.style.width = Math.max(0, Math.min(1, ratio)) * 100 + '%';
 }
-
-/* 余弦距离：0 = 完全一致，越大越不像 */
+function currentThreshold() { return parseFloat(thEl.value); }
+function useClf() { return !!clf; }
+function scoreOf(item) { return useClf() ? item.prob : -item.distance; }
+function scoreText(item) { return useClf() ? Math.round(item.prob * 100) + '%' : item.distance.toFixed(2); }
 function cosDist(a, b) {
   let dot = 0, na = 0, nb = 0;
   for (let i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
   return 1 - dot / Math.sqrt(na * nb);
 }
 
-/* ---------- 1. 加载模型 ---------- */
 async function loadModels() {
   const Ctor = (typeof Human !== 'undefined' && Human.Human) ? Human.Human : Human;
   human = new Ctor(HUMAN_CFG);
@@ -194,13 +364,13 @@ async function loadModels() {
     const res = await fetch(CLF_DESC, { cache: 'no-cache' });
     if (res.ok) {
       clf = await res.json();
-      thEl.min = 0.30; thEl.max = 0.95; thEl.value = 0.60;
-      thvEl.textContent = '0.60';
+      const threshold = typeof clf.threshold === 'number' ? clf.threshold : 0.60;
+      thEl.min = 0.15; thEl.max = 0.95; thEl.value = threshold;
+      thvEl.textContent = threshold.toFixed(2);
     }
   } catch (e) { clf = null; }
 }
 
-/* 分类器打分：返回“是金冬天”的概率（特征先做 L2 归一化） */
 function clfProb(vec) {
   const w = clf.w;
   let dot = 0, na = 0;
@@ -209,7 +379,6 @@ function clfProb(vec) {
   return 1 / (1 + Math.exp(-z));
 }
 
-/* ---------- 2. 建立参考库 ---------- */
 async function loadRefs() {
   try {
     const res = await fetch(REF_DESC, { cache: 'no-cache' });
@@ -258,9 +427,21 @@ async function loadRefs() {
   if (location.search.indexOf('build') !== -1) saveRefs();
 }
 
+async function loadChallengeQuestions() {
+  try {
+    const res = await fetch(CHALLENGE_QUESTIONS, { cache: 'no-cache' });
+    if (res.ok) {
+      const all = (await res.json()) || [];
+      challengeAll = all;
+      challengeQuestions = all.filter(q => Number.isInteger(q.answerIndex) && q.answerIndex >= 0);
+    }
+  } catch (e) { challengeQuestions = []; }
+}
+
 function finishReady() {
-  noteEl.textContent = '参考库：' + refs.length + ' 张 · ' + (clf ? '人工标定模型已启用' : '引擎 human.js');
-  setStatus('就绪：可以上传合照了', 'ok');
+  noteEl.textContent = '参考库：' + refs.length + ' 张 · ' + (clf ? '人工标定模型已启用' : '引擎 human.js') +
+    ' · 可挑战题：' + challengeQuestions.length + ' / 题库 ' + challengeAll.length + ' 张';
+  setStatus('就绪：可以上传合照或开始挑战', 'ok');
   pickEl.setAttribute('aria-disabled', 'false');
 }
 
@@ -274,7 +455,291 @@ async function saveRefs() {
   } catch (e) { setStatus('写入失败：' + e.message, 'bad'); }
 }
 
-/* ---------- 3. 识别 ---------- */
+function setMode(next) {
+  clearTimeout(autoNextTimer);
+  hideResult();
+  stageEl.classList.remove('loading');
+  mode = next;
+  document.getElementById('tab-free').classList.toggle('active', mode === 'free');
+  document.getElementById('tab-challenge').classList.toggle('active', mode === 'challenge');
+  document.getElementById('mode-free').classList.toggle('active', mode === 'free');
+  document.getElementById('mode-challenge').classList.toggle('active', mode === 'challenge');
+  if (mode === 'challenge') {
+    placeholderEl.innerHTML = '点击左侧“开始挑战”<br>每局从题库随机抽 ' + ROUND_SIZE + ' 题';
+  } else {
+    placeholderEl.innerHTML = '这里显示识别结果<br>上传一张 aespa 合照，叽米蒸会被框出并标注';
+  }
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startChallenge() {
+  if (!human || !refs.length) { setStatus('模型还没准备好，请稍等', 'bad'); return; }
+  if (!challengeQuestions.length) { setStatus('挑战题库为空：缺少 data/challenge/questions.json', 'bad'); return; }
+  clearTimeout(autoNextTimer);
+  hideResult();
+  challengeRound = shuffle(challengeQuestions).slice(0, Math.min(ROUND_SIZE, challengeQuestions.length));
+  challengeIndex = 0;
+  challengeStats = { user: 0, ai: 0, correctUser: 0, correctAi: 0, userMs: 0, aiMs: 0, revealed: 0, skipped: 0 };
+  currentChallenge = null;
+  chSummaryEl.classList.remove('show');
+  chSummaryEl.innerHTML = '';
+  chNextEl.style.display = challengeRound.length > 1 ? 'none' : 'inline-block';
+  updateChallengeStats();
+  setMode('challenge');
+  showChallengeQuestion(0);
+}
+
+function updateChallengeStats() {
+  if (!challengeStats) return;
+  chProgressEl.textContent = Math.min(challengeIndex + 1, challengeRound.length) + ' / ' + challengeRound.length;
+  chUserEl.textContent = challengeStats.user;
+  chAiEl.textContent = challengeStats.ai;
+  chTimeEl.textContent = (challengeStats.userMs / 1000).toFixed(1) + 's / ' + (challengeStats.aiMs / 1000).toFixed(1) + 's';
+}
+function fmtMs(ms) { return (ms / 1000).toFixed(2) + ' 秒'; }
+
+async function showChallengeQuestion(i) {
+  clearTimeout(autoNextTimer);
+  hideResult();
+  if (i < 0 || i >= challengeRound.length) { finishChallenge(); return; }
+  challengeIndex = i;
+  currentChallenge = null;
+  stageEl.classList.add('has', 'loading');
+  stageEl.classList.remove('show-hint');
+  chSummaryEl.classList.remove('show');
+  chNextEl.style.display = 'none';
+  chVerdictEl.className = 'verdict';
+  chVerdictEl.textContent = 'AI 识别中，请稍候…';
+  updateChallengeStats();
+
+  const question = challengeRound[i];
+  try {
+    const img = await loadImage(question.src);
+    const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    lastImage = img;
+
+    const t0 = performance.now();
+    const res = await human.detect(canvas);
+    const aiMs = Math.round(performance.now() - t0);
+    const faces = (res.face || []).filter(f => f.embedding).map(f => ({
+      box: { x: f.box[0], y: f.box[1], width: f.box[2], height: f.box[3] },
+      distance: bestDistance(f.embedding),
+      prob: clf ? clfProb(f.embedding) : null
+    })).sort((a, b) => a.box.x - b.box.x);
+
+    const unstable = faces.length === 0 || question.answerIndex >= faces.length;
+    currentChallenge = {
+      question, img, faces, answered: false, unstable, aiMs,
+      userIndex: -1, aiIndex: -1, aiFound: false, startedAt: 0
+    };
+    stageEl.classList.remove('loading');
+    if (unstable) {
+      challengeStats.skipped++;
+      challengeStats.revealed++;
+      chVerdictEl.className = 'verdict miss';
+      chVerdictEl.innerHTML = '这张图检测不稳定，已自动跳过，不计入分数。';
+      chNextEl.textContent = challengeIndex + 1 >= challengeRound.length ? '查看结果' : '下一题';
+      chNextEl.style.display = 'inline-block';
+      updateChallengeStats();
+      drawChallenge();
+      return;
+    }
+    if (question.hint) {
+      hintBadgeEl.textContent = '提示：' + question.hint;
+      stageEl.classList.add('show-hint');
+    }
+    chVerdictEl.className = 'verdict';
+    chVerdictEl.innerHTML = '第 ' + (i + 1) + ' / ' + challengeRound.length + ' 题：点击你认为是叽米蒸的那张脸';
+    drawChallenge();
+    // 图片真正显示出来后才开始计玩家用时
+    currentChallenge.startedAt = Date.now();
+  } catch (err) {
+    console.error(err);
+    stageEl.classList.remove('loading');
+    chVerdictEl.className = 'verdict miss';
+    chVerdictEl.textContent = '题目加载失败：' + err.message;
+  }
+}
+
+function aiPrediction(faces) {
+  let idx = 0;
+  for (let i = 1; i < faces.length; i++) if (scoreOf(faces[i]) > scoreOf(faces[idx])) idx = i;
+  const found = useClf() ? faces[idx].prob >= currentThreshold() : faces[idx].distance < currentThreshold();
+  return { idx, found };
+}
+
+function submitChallengeAnswer(faceIndex) {
+  if (!currentChallenge || currentChallenge.answered || currentChallenge.unstable) return;
+  const c = currentChallenge;
+  const th = currentThreshold();
+  const ai = aiPrediction(c.faces);
+  const userCorrect = faceIndex === c.question.answerIndex;
+  const aiCorrect = ai.found && ai.idx === c.question.answerIndex;
+  c.answered = true;
+  c.userIndex = faceIndex;
+  c.aiIndex = ai.idx;
+  c.aiFound = ai.found;
+  c.durationMs = Date.now() - c.startedAt;
+  challengeStats.revealed++;
+  challengeStats.userMs += c.durationMs;
+  challengeStats.aiMs += c.aiMs;
+  // 计分：答对且比 AI 识别更快，玩家得 1 分，否则 AI 得 1 分
+  const playerWin = userCorrect && c.durationMs < c.aiMs;
+  if (playerWin) challengeStats.user++;
+  else challengeStats.ai++;
+  if (userCorrect) challengeStats.correctUser++;
+  if (aiCorrect) challengeStats.correctAi++;
+  updateChallengeStats();
+  drawChallenge();
+  renderChallengeVerdict(c, userCorrect, ai, aiCorrect, playerWin);
+  chNextEl.textContent = challengeIndex + 1 >= challengeRound.length ? '查看结果' : '下一题';
+  chNextEl.style.display = 'inline-block';
+  if (userCorrect) {
+    autoNextTimer = setTimeout(() => {
+      if (currentChallenge === c && mode === 'challenge') showChallengeQuestion(challengeIndex + 1);
+    }, 5000);
+  }
+}
+
+function renderChallengeVerdict(c, userCorrect, ai, aiCorrect, playerWin) {
+  const target = c.faces[c.question.answerIndex];
+  const targetScore = Math.round(scoreOf(target) * (useClf() ? 100 : 1));
+  const lines = [];
+  if (userCorrect) {
+    lines.push('答对了！正确脸是左起第 ' + (c.question.answerIndex + 1) + ' 个，模型置信度 ' + targetScore + (useClf() ? '%' : ''));
+    chVerdictEl.className = 'verdict good';
+  } else {
+    lines.push('答错了。你选的是左起第 ' + (c.userIndex + 1) + ' 个，正确答案是左起第 ' + (c.question.answerIndex + 1) + ' 个');
+    chVerdictEl.className = 'verdict miss';
+  }
+  if (ai.found) {
+    lines.push(aiCorrect ? 'AI 也选对了' : 'AI 选错了，它选左起第 ' + (ai.idx + 1) + ' 个');
+  } else {
+    lines.push('AI 这题没找到叽米蒸（最高分低于阈值）');
+  }
+  lines.push('你用时 ' + fmtMs(c.durationMs) + ' · AI 识别 ' + fmtMs(c.aiMs) +
+    ' → ' + (playerWin ? '你更快，你得 1 分' : (userCorrect ? 'AI 更快，AI 得 1 分' : '答错不得分，AI 得 1 分')));
+  if (userCorrect) lines.push('5 秒后自动进入下一题');
+  chVerdictEl.innerHTML = lines.join('<br>');
+}
+
+function drawChallenge() {
+  if (!currentChallenge) return;
+  const c = currentChallenge;
+  ctx.drawImage(c.img, 0, 0, canvas.width, canvas.height);
+  const fontSize = Math.max(16, Math.round(canvas.width * 0.024));
+  const pad = Math.round(fontSize * 0.35);
+  c.faces.forEach((face, i) => {
+    const isCorrect = i === c.question.answerIndex;
+    const isUser = c.answered && i === c.userIndex;
+    const isAi = c.answered && c.aiFound && i === c.aiIndex;
+    let color = 'rgba(120,130,145,.85)';
+    let label = String(i + 1);
+    if (!c.answered) {
+      color = '#2f6bff';
+      label = '候选 ' + (i + 1);
+    } else if (isCorrect) {
+      color = '#12855a';
+      label = '金冬天 · ' + scoreText(face);
+    } else if (isUser) {
+      color = '#c9352b';
+      label = '你选的 · ' + scoreText(face);
+    } else if (isAi) {
+      color = '#d9941f';
+      label = 'AI 选的 · ' + scoreText(face);
+    }
+    const x = face.box.x, y = face.box.y, w = face.box.width, h = face.box.height;
+    ctx.lineWidth = Math.max(3, Math.round(canvas.width * 0.004));
+    ctx.strokeStyle = color;
+    ctx.strokeRect(x, y, w, h);
+    ctx.font = '700 ' + fontSize + 'px -apple-system, "Microsoft YaHei", sans-serif';
+    const tw = ctx.measureText(label).width;
+    const bh = fontSize + pad * 2;
+    const by = y - bh < 4 ? y : y - bh;
+    ctx.fillStyle = color;
+    roundRect(x, by, tw + pad * 2, bh, pad);
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + pad, by + bh / 2);
+  });
+}
+
+function finishChallenge() {
+  clearTimeout(autoNextTimer);
+  stageEl.classList.remove('show-hint', 'loading');
+  if (!challengeStats) return;
+  const s = challengeStats;
+  const total = challengeRound.length;
+  const userWin = s.user > s.ai;
+  const tie = s.user === s.ai;
+  const comment = tie ? '平局！你们速度不相上下。' : (userWin ? '你赢了！眼力与手速都在线。' : 'AI 赢了，再练一局扳回来。');
+  chVerdictEl.className = userWin ? 'verdict good' : 'verdict miss';
+  chVerdictEl.textContent = '挑战结束：总得分 你 ' + s.user + ' : ' + s.ai + ' AI —— ' + (tie ? '平局' : (userWin ? '你胜利' : 'AI 胜利'));
+  chSummaryEl.classList.add('show');
+  chSummaryEl.innerHTML = '<h2>' + comment + '</h2>' +
+    '<p>总得分：你 ' + s.user + ' 分 · AI ' + s.ai + ' 分（共 ' + total + ' 题）</p>' +
+    '<p>总用时：你 ' + (s.userMs / 1000).toFixed(1) + ' 秒 · AI ' + (s.aiMs / 1000).toFixed(1) + ' 秒</p>' +
+    '<p>答对题数：你 ' + s.correctUser + ' 题 · AI ' + s.correctAi + ' 题 · 跳过不稳定题 ' + s.skipped + ' 题</p>';
+  chNextEl.style.display = 'none';
+  showResult(s);
+}
+
+/* 结算动画：先淡出照片，再在中央弹出结算卡 */
+let resultTimer = 0, countRaf = 0;
+function hideResult() {
+  clearTimeout(resultTimer);
+  cancelAnimationFrame(countRaf);
+  stageEl.classList.remove('finishing');
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('confetti').innerHTML = '';
+}
+function showResult(s) {
+  const total = challengeRound.length;
+  const userWin = s.user > s.ai, tie = s.user === s.ai;
+  hideResult();
+  stageEl.classList.add('finishing');
+  resultTimer = setTimeout(() => {
+    document.getElementById('r-title').textContent = tie ? '平局！' : (userWin ? '你赢了！' : 'AI 赢了');
+    document.getElementById('r-user').className = userWin ? '' : 'lose';
+    document.getElementById('r-ai').className = userWin ? 'lose' : '';
+    const rows = document.getElementById('r-rows');
+    document.getElementById('result').classList.add('show');
+    const start = performance.now(), DUR = 900;
+    const tick = now => {
+      const k = Math.min(1, (now - start) / DUR);
+      const e = 1 - Math.pow(1 - k, 3);
+      document.getElementById('r-user').textContent = Math.round(s.user * e);
+      document.getElementById('r-ai').textContent = Math.round(s.ai * e);
+      rows.innerHTML =
+        '总用时：你 ' + (s.userMs / 1000 * e).toFixed(1) + ' 秒 · AI ' + (s.aiMs / 1000 * e).toFixed(1) + ' 秒<br>' +
+        '答对题数：你 ' + Math.round(s.correctUser * e) + ' · AI ' + Math.round(s.correctAi * e) +
+        ' · 共 ' + total + ' 题' + (s.skipped ? '（跳过 ' + s.skipped + '）' : '');
+      if (k < 1) countRaf = requestAnimationFrame(tick);
+    };
+    countRaf = requestAnimationFrame(tick);
+    if (userWin) {
+      const colors = ['#f2b544', '#ffd166', '#e9c46a', '#fff1c9', '#d9941f'];
+      let html = '';
+      for (let i = 0; i < 34; i++) {
+        html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + colors[i % colors.length] +
+          ';animation-duration:' + (2.6 + Math.random() * 2.4).toFixed(2) + 's;animation-delay:' + (Math.random() * 1.6).toFixed(2) + 's"></i>';
+      }
+      document.getElementById('confetti').innerHTML = html;
+    }
+  }, 480);
+}
+
 function bestDistance(vec) {
   let best = Infinity;
   for (const r of refs) {
@@ -286,13 +751,14 @@ function bestDistance(vec) {
 
 async function analyze(file) {
   if (!human || !refs.length) return;
+  setMode('free');
   const img = await loadImage(URL.createObjectURL(file));
   await analyzeImage(img);
 }
 
 async function analyzeImage(img) {
   lastImage = img;
-
+  stageEl.classList.remove('show-hint');
   const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
   canvas.width = Math.round(img.naturalWidth * scale);
   canvas.height = Math.round(img.naturalHeight * scale);
@@ -302,11 +768,13 @@ async function analyzeImage(img) {
   verdictEl.textContent = '正在检测人脸…';
   verdictEl.className = 'verdict';
 
+  const t0 = performance.now();
   const res = await human.detect(canvas);
+  const aiMs = Math.round(performance.now() - t0);
   const faces = (res.face || []).filter(f => f.embedding);
 
   last = {
-    useClf: !!clf,
+    aiMs,
     items: faces.map(f => ({
       box: { x: f.box[0], y: f.box[1], width: f.box[2], height: f.box[3] },
       distance: bestDistance(f.embedding),
@@ -316,28 +784,18 @@ async function analyzeImage(img) {
   render();
 }
 
-/* ---------- 4. 渲染（阈值变化时只重画，不重算） ---------- */
 function render() {
   if (!last) return;
-  const th = parseFloat(thEl.value);
-  const useClf = last.useClf;
-
-  // 只认一个：分数最高的那张脸，且必须过阈值
+  const th = currentThreshold();
   let bestIdx = -1, bestVal = -Infinity;
   last.items.forEach((it, i) => {
-    const val = useClf ? it.prob : -it.distance;
-    if (val > bestVal) { bestVal = val; bestIdx = i; }
+    if (scoreOf(it) > bestVal) { bestVal = scoreOf(it); bestIdx = i; }
   });
   const best = bestIdx >= 0 ? last.items[bestIdx] : null;
-  const found = !!best && (useClf ? best.prob >= th : best.distance < th);
-  const rest = last.items.filter((it, i) => i !== bestIdx).map(it => useClf ? it.prob : it.distance);
-  const margin = best ? (useClf
-    ? best.prob - Math.max(0, ...rest)
-    : Math.min(...rest) - best.distance) : 0;
+  const found = !!best && (useClf() ? best.prob >= th : best.distance < th);
+  const rest = last.items.filter((it, i) => i !== bestIdx).map(it => scoreOf(it));
+  const margin = best ? scoreOf(best) - Math.max(-Infinity, ...rest) : 0;
 
-  const txt = (it) => useClf ? Math.round(it.prob * 100) + '%' : it.distance.toFixed(2);
-
-  // 画图
   ctx.drawImage(lastImage, 0, 0, canvas.width, canvas.height);
   const fontSize = Math.max(16, Math.round(canvas.width * 0.024));
   const pad = Math.round(fontSize * 0.35);
@@ -345,17 +803,14 @@ function render() {
   last.items.forEach((it, i) => {
     const hit = found && i === bestIdx;
     const x = it.box.x, y = it.box.y, w = it.box.width, h = it.box.height;
-
     ctx.lineWidth = Math.max(2, Math.round(canvas.width * 0.003));
     ctx.strokeStyle = hit ? '#2f6bff' : 'rgba(140,148,160,.75)';
     ctx.strokeRect(x, y, w, h);
-
-    const label = (hit ? '金冬天  ' : '未知  ') + txt(it);
+    const label = (hit ? '金冬天  ' : '未知  ') + scoreText(it);
     ctx.font = '600 ' + fontSize + 'px -apple-system, "Microsoft YaHei", sans-serif';
     const tw = ctx.measureText(label).width;
     const bh = fontSize + pad * 2;
     const by = y - bh < 4 ? y : y - bh;
-
     ctx.fillStyle = hit ? '#2f6bff' : 'rgba(90,98,110,.9)';
     roundRect(x, by, tw + pad * 2, bh, pad);
     ctx.fillStyle = '#fff';
@@ -363,30 +818,31 @@ function render() {
     ctx.fillText(label, x + pad, by + bh / 2);
   });
 
-  // 左侧结果
   if (!found) {
     verdictEl.className = 'verdict miss';
-    verdictEl.innerHTML = useClf
-      ? '没找到金冬天（最高置信度 ' + (best ? Math.round(best.prob * 100) : 0) + '%，低于阈值）'
-      : '没找到金冬天（最像的一张脸距离 ' + (best ? best.distance.toFixed(3) : '-') + '，超过阈值）';
+    verdictEl.innerHTML = useClf()
+      ? '没找到叽米蒸（最高置信度 ' + (best ? Math.round(best.prob * 100) : 0) + '%，低于阈值）'
+      : '没找到叽米蒸（最像的一张脸距离 ' + (best ? best.distance.toFixed(3) : '-') + '，超过阈值）';
   } else {
-    const unsure = useClf ? margin < 0.15 : margin < 0.04;
+    const unsure = useClf() ? margin < 0.15 : margin < 0.04;
     verdictEl.className = 'verdict hit';
-    verdictEl.innerHTML = '找到金冬天：左起第 ' + (bestIdx + 1) + ' 个人' +
-      (useClf ? '（置信度 ' + Math.round(best.prob * 100) + '%）' : '，距离 ' + best.distance.toFixed(3)) +
+    verdictEl.innerHTML = '找到叽米蒸：左起第 ' + (bestIdx + 1) + ' 个人' +
+      (useClf() ? '（置信度 ' + Math.round(best.prob * 100) + '%）' : '，距离 ' + best.distance.toFixed(3)) +
       (unsure ? '<small>和第 2 名很接近，这张图的结果可能不稳</small>' : '');
   }
+
+  verdictEl.innerHTML += '<small>AI 识别用时 ' + fmtMs(last.aiMs || 0) + '</small>';
 
   listEl.innerHTML = '';
   last.items
     .map((it, i) => ({ i, ...it }))
-    .sort((a, b) => useClf ? b.prob - a.prob : a.distance - b.distance)
+    .sort((a, b) => scoreOf(b) - scoreOf(a))
     .forEach(it => {
       const hit = found && it.i === bestIdx;
       const div = document.createElement('div');
       div.className = 'item' + (hit ? ' hit' : '');
       div.innerHTML = '<span>左起第 ' + (it.i + 1) + ' 个人</span>' +
-        '<b>' + (hit ? '金冬天' : '未知') + ' · ' + txt(it) + '</b>';
+        '<b>' + (hit ? '叽米蒸' : '未知') + ' · ' + scoreText(it) + '</b>';
       listEl.appendChild(div);
     });
 }
@@ -402,10 +858,10 @@ function roundRect(x, y, w, h, r) {
   ctx.fill();
 }
 
-/* ---------- 事件 ---------- */
 thEl.addEventListener('input', () => {
   thvEl.textContent = parseFloat(thEl.value).toFixed(2);
-  render();
+  if (mode === 'free' && last) render();
+  if (mode === 'challenge' && currentChallenge && currentChallenge.answered) drawChallenge();
 });
 
 fileEl.addEventListener('change', (ev) => {
@@ -418,14 +874,30 @@ fileEl.addEventListener('change', (ev) => {
   });
 });
 
-/* ---------- 启动 ---------- */
+canvas.addEventListener('click', (ev) => {
+  if (mode !== 'challenge' || !currentChallenge || currentChallenge.answered || currentChallenge.unstable) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (ev.clientX - rect.left) * canvas.width / rect.width;
+  const y = (ev.clientY - rect.top) * canvas.height / rect.height;
+  const idx = currentChallenge.faces.findIndex(f =>
+    x >= f.box.x && x <= f.box.x + f.box.width && y >= f.box.y && y <= f.box.y + f.box.height);
+  if (idx >= 0) submitChallengeAnswer(idx);
+});
+
+document.getElementById('tab-free').onclick = () => setMode('free');
+document.getElementById('tab-challenge').onclick = () => setMode('challenge');
+document.getElementById('start-challenge').onclick = () => startChallenge();
+document.getElementById('ch-restart').onclick = () => startChallenge();
+chNextEl.onclick = () => showChallengeQuestion(challengeIndex + 1);
+document.getElementById('r-again').onclick = () => startChallenge();
+
 (async () => {
   try {
     await loadModels();
     setStatus('模型已加载，正在准备参考库…', 'ok');
-    await loadRefs();
+    await Promise.all([loadRefs(), loadChallengeQuestions()]);
+    finishReady();
 
-    // 调试用：加 ?test=图片路径 直接跑一次
     const t = new URLSearchParams(location.search).get('test');
     if (t && refs.length) analyzeImage(await loadImage(t.indexOf('/') !== -1 ? t : REF_DIR + t));
   } catch (e) {
@@ -433,6 +905,96 @@ fileEl.addEventListener('change', (ev) => {
     setStatus('加载失败：' + e.message, 'bad');
   }
 })();
+
+/* 背景装饰：随机散布抠出来的小人 */
+const JIMI_SRC = ['./assets/jimi/jimi-01.png', './assets/jimi/jimi-02.png', './assets/jimi/jimi-03.png', './assets/jimi/jimi-04.png'];
+function scatterJimi() {
+  const box = document.getElementById('deco');
+  const stageBox = document.getElementById('stageDeco');
+  if (!box) return;
+  box.innerHTML = '';
+  if (stageBox) stageBox.innerHTML = '';
+  const narrow = window.innerWidth < 900;
+  const count = narrow ? 9 : 16;
+  const place = (host, i, opts) => {
+    const img = document.createElement('img');
+    img.src = JIMI_SRC[i % JIMI_SRC.length];
+    img.alt = '';
+    img.style.left = opts.x + '%';
+    img.style.top = opts.y + '%';
+    img.style.width = opts.size.toFixed(0) + 'px';
+    img.style.setProperty('--rot', opts.rot + 'deg');
+    img.style.opacity = opts.opacity.toFixed(2);
+    img.style.animationDelay = opts.delay + 's';
+    img.style.animationDuration = opts.duration + 's';
+    host.appendChild(img);
+    // 用像素定位并把小人限制在容器内，避免被面板边缘裁掉
+    const rect = host.getBoundingClientRect();
+    const w = img.offsetWidth || 0;
+    const h = img.offsetHeight || 0;
+    if (rect.width > w && rect.height > h) {
+      const left = Math.min(Math.max(22, opts.x / 100 * rect.width), rect.width - w - 22);
+      const top = Math.min(Math.max(22, opts.y / 100 * rect.height), rect.height - h - 22);
+      img.style.left = left + 'px';
+      img.style.top = top + 'px';
+    }
+  };
+  for (let i = 0; i < count; i++) {
+    place(box, i, {
+      x: Math.random() * 92, y: Math.random() * 88,
+      size: narrow ? 46 + Math.random() * 40 : 58 + Math.random() * 66,
+      rot: (Math.random() * 30 - 15).toFixed(1),
+      opacity: 0.30 + Math.random() * 0.30,
+      delay: (Math.random() * 6).toFixed(1),
+      duration: (8 + Math.random() * 5).toFixed(1)
+    });
+  }
+  if (stageBox) {
+    const rect = stageBox.getBoundingClientRect();
+    const sw = rect.width, sh = rect.height;
+    if (sw > 60 && sh > 60) {
+      // 用网格保证间距均匀，再在格子内轻微抖动，避免全挤在角落
+      const cols = narrow ? 2 : 4;
+      const rows = narrow ? 5 : 4;
+      const cw = sw / cols, chh = sh / rows;
+      const cells = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push({ r, c });
+      cells.sort(() => Math.random() - 0.5);
+      const ph = placeholderEl.getBoundingClientRect();
+      const phBox = { l: ph.left - rect.left, t: ph.top - rect.top, r: ph.right - rect.left, b: ph.bottom - rect.top };
+      const hasPh = ph.width > 0;
+      let idx = 0;
+      for (const cell of cells) {
+        const maxSize = Math.min(cw, chh) * 0.62;
+        const minSize = Math.max(34, maxSize * 0.62);
+        const size = minSize + Math.random() * Math.max(1, maxSize - minSize);
+        const jitterX = Math.max(0, (cw - size - 12) / 2);
+        const jitterY = Math.max(0, (chh - size - 12) / 2);
+        const x = cell.c * cw + 6 + jitterX * Math.random() + 3;
+        const y = cell.r * chh + 6 + jitterY * Math.random() + 3;
+        if (hasPh && x < phBox.r + 10 && x + size > phBox.l - 10 && y < phBox.b + 10 && y + size > phBox.t - 10) continue;
+        const img = document.createElement('img');
+        img.src = JIMI_SRC[idx % JIMI_SRC.length];
+        img.alt = '';
+        img.style.left = Math.min(x, sw - size - 12) + 'px';
+        img.style.top = Math.min(y, sh - size - 12) + 'px';
+        img.style.width = size.toFixed(0) + 'px';
+        img.style.setProperty('--rot', (Math.random() * 24 - 12).toFixed(1) + 'deg');
+        img.style.opacity = (0.58 + Math.random() * 0.28).toFixed(2);
+        img.style.animationDelay = (Math.random() * 6).toFixed(1) + 's';
+        img.style.animationDuration = (8 + Math.random() * 5).toFixed(1) + 's';
+        stageBox.appendChild(img);
+        idx++;
+      }
+    }
+  }
+}
+scatterJimi();
+let decoTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(decoTimer);
+  decoTimer = setTimeout(scatterJimi, 400);
+});
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {

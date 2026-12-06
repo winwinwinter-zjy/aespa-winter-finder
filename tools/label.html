@@ -78,6 +78,8 @@ let labels = {};     // { imgPath: { pick: n, box: [...], vec: [...] } }
 let idx = 0;
 let cur = null;      // { img, faces: [{box, vec, cx, cy}] }
 let busy = false;
+let picking = false;
+let showVersion = 0;
 
 const HUMAN_CFG = {
   modelBasePath: '../models/human/',
@@ -123,9 +125,9 @@ function updateProgress() {
 }
 
 async function show(i) {
-  if (busy) return;
-  if (i < 0 || i >= list.length) return;
+  if (busy || i < 0 || i >= list.length) return;
   busy = true;
+  const version = ++showVersion;
   idx = i;
   const p = list[i];
   nameEl.textContent = p.split('/').pop();
@@ -135,6 +137,7 @@ async function show(i) {
   let img;
   try {
     img = await loadImage('../' + p);
+    if (version !== showVersion) return;
     const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
     cv.width = Math.round(img.naturalWidth * scale);
     cv.height = Math.round(img.naturalHeight * scale);
@@ -144,6 +147,7 @@ async function show(i) {
       human.detect(cv),
       new Promise((_, rej) => setTimeout(() => rej(new Error('检测超时，可点“跳过”')), 15000))
     ]);
+    if (version !== showVersion) return;
     const faces = (res.face || []).filter(f => f.embedding).map(f => ({
       box: [f.box[0], f.box[1], f.box[2], f.box[3]],
       vec: Array.from(f.embedding).map(v => Number(v.toFixed(5)))
@@ -151,8 +155,9 @@ async function show(i) {
 
     cur = { img, faces };
     draw();
-    setStatus(faces.length ? '请点击哪张脸是金冬天' : '这张图没检测到人脸，可点“跳过”', faces.length ? 'ok' : 'bad');
+    setStatus(faces.length ? '检测到 ' + faces.length + ' 张脸，请点击金冬天' : '这张图没检测到人脸，可点“跳过”', faces.length ? 'ok' : 'bad');
   } catch (e) {
+    if (version !== showVersion) return;
     console.error(e);
     if (img) {
       cur = { img, faces: [] };
@@ -160,7 +165,7 @@ async function show(i) {
     }
     setStatus('这张图检测失败：' + e.message + '，可点“跳过”', 'bad');
   } finally {
-    busy = false;
+    if (version === showVersion) busy = false;
   }
 }
 
@@ -203,17 +208,19 @@ async function save() {
 }
 
 async function pick(n) {
-  if (!cur) return;
+  if (!cur || picking || busy) return;
+  picking = true;
   const p = list[idx];
   if (n === 0) {
     labels[p] = { pick: 0 };
   } else {
     const f = cur.faces[n - 1];
-    if (!f) return;
+    if (!f) { picking = false; return; }
     labels[p] = { pick: n, box: f.box, vec: f.vec };
   }
   updateProgress();
   await save();
+  picking = false;
   setTimeout(() => show(idx + 1), 250);
 }
 

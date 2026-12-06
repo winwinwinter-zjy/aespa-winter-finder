@@ -8,7 +8,9 @@ const set = s => { out.textContent = s; };
 const loadImage = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
 (async () => {
   const labels = await (await fetch('../tests/labels.json', { cache: 'no-cache' })).json();
-  const list = await (await fetch('../tests/aespa-manifest.json', { cache: 'no-cache' })).json();
+  const base = await (await fetch('../tests/aespa-manifest.json', { cache: 'no-cache' })).json();
+  const update = await (await fetch('../tests/update-manifest.json', { cache: 'no-cache' })).json();
+  const list = base.concat(update);
   const Ctor = (typeof Human !== 'undefined' && Human.Human) ? Human.Human : Human;
   const h = new Ctor({
     modelBasePath: '../models/human/',

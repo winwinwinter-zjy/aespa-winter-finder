@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>挑战题库管理</title>
+<style>
+  :root { --fg:#151922; --muted:#707887; --line:#e2e6ee; --accent:#356dff; --ok:#13845c; --bad:#c43b35; --bg:#f4f6fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:14px; padding:13px 20px; background:rgba(255,255,255,.94); border-bottom:1px solid var(--line); backdrop-filter:blur(10px); }
+  h1 { margin:0; font-size:18px; }
+  .muted { color:var(--muted); font-size:12px; }
+  .spacer { flex:1; }
+  button, .upload { border:0; border-radius:9px; padding:9px 13px; background:#e9edf5; color:var(--fg); cursor:pointer; font:inherit; font-size:13px; text-align:center; }
+  button.primary, .upload.primary { background:var(--accent); color:#fff; }
+  button.danger { background:#fff0ef; color:var(--bad); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  a { color:var(--accent); text-decoration:none; }
+  main { display:grid; grid-template-columns:310px minmax(360px,1fr) 290px; gap:14px; padding:14px; min-height:calc(100vh - 63px); }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .library { display:flex; flex-direction:column; max-height:calc(100vh - 91px); }
+  .tools { display:flex; gap:8px; padding:12px; border-bottom:1px solid var(--line); }
+  select, input[type=text], textarea { width:100%; border:1px solid var(--line); border-radius:8px; padding:9px; background:#fff; color:var(--fg); font:inherit; }
+  textarea { min-height:82px; resize:vertical; }
+  .cards { overflow:auto; padding:10px; display:flex; flex-direction:column; gap:8px; }
+  .card { display:grid; grid-template-columns:72px 1fr; gap:10px; padding:8px; border:1px solid var(--line); border-radius:10px; cursor:pointer; background:#fff; text-align:left; }
+  .card.active { border-color:var(--accent); box-shadow:0 0 0 2px rgba(53,109,255,.12); }
+  .card img { width:72px; height:58px; object-fit:cover; border-radius:7px; background:#eef0f4; }
+  .card b { display:block; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .card small { display:block; margin-top:5px; color:var(--muted); line-height:1.5; }
+  .editor { display:flex; flex-direction:column; min-height:500px; }
+  .editor-head { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .editor-head b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .canvas-wrap { flex:1; min-height:360px; display:flex; align-items:center; justify-content:center; padding:14px; background:#f8f9fc; }
+  canvas { display:none; max-width:100%; max-height:calc(100vh - 180px); border-radius:9px; cursor:crosshair; }
+  .empty { color:var(--muted); text-align:center; line-height:1.8; font-size:13px; }
+  .properties { padding:16px; display:flex; flex-direction:column; gap:14px; }
+  .field label { display:block; color:var(--muted); font-size:12px; margin-bottom:6px; }
+  .readonly { padding:8px 9px; background:#f5f6f8; border-radius:8px; font-size:12px; word-break:break-all; }
+  .status { padding:10px 12px; border-radius:9px; background:#f0f2f6; color:var(--muted); font-size:12px; line-height:1.6; }
+  .status.ok { background:#eaf7f0; color:var(--ok); }
+  .status.bad { background:#fff0ef; color:var(--bad); }
+  .orphan { display:flex; align-items:center; gap:6px; font-size:11px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .orphan span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .orphan button { padding:5px 7px; font-size:11px; }
+  @media(max-width:1050px) { main { grid-template-columns:260px 1fr; } .properties { grid-column:1/-1; } }
+  @media(max-width:700px) { header { flex-wrap:wrap; } main { grid-template-columns:1fr; } .library { max-height:430px; } .cards { display:grid; grid-template-columns:repeat(2,1fr); } .card { grid-template-columns:58px 1fr; } .card img { width:58px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>挑战题库管理</h1>
+  <span class="muted" id="summary">正在读取…</span>
+  <div class="spacer"></div>
+  <a href="../index.html">打开挑战页</a>
+  <button id="reload">重新加载</button>
+  <label class="upload primary" id="upload-label">添加图片<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+</header>
+
+<main>
+  <section class="panel library">
+    <div class="tools">
+      <select id="filter">
+        <option value="all">全部题目</option>
+        <option value="easy">简单</option>
+        <option value="normal">普通</option>
+        <option value="hard">困难</option>
+        <option value="pending">待选答案</option>
+      </select>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="panel editor">
+    <div class="editor-head"><b id="current-name">未选择题目</b><div class="spacer"></div><span class="muted" id="face-count"></span></div>
+    <div class="canvas-wrap" id="canvas-wrap">
+      <div class="empty" id="empty">从左侧选择题图，或点击右上角“添加图片”。<br>点击人脸即可指定金冬天。</div>
+      <canvas id="canvas"></canvas>
+    </div>
+  </section>
+
+  <aside class="panel properties">
+    <div class="status" id="status">模型加载中…</div>
+    <div class="field"><label>题目 ID / 图片路径</label><div class="readonly" id="question-path">—</div></div>
+    <div class="field"><label for="difficulty">难度</label><select id="difficulty"><option value="easy">简单</option><option value="normal">普通</option><option value="hard">困难</option></select></div>
+    <div class="field"><label for="hint">揭晓提示（最多 200 字）</label><textarea id="hint" maxlength="200"></textarea></div>
+    <button class="primary" id="save" disabled>保存修改</button>
+    <button class="danger" id="delete" disabled>删除这道题</button>
+    <div>
+      <b style="font-size:12px">未引用图片</b>
+      <div id="orphans" class="muted" style="margin-top:6px">无</div>
+    </div>
+    <p class="muted" style="line-height:1.7;margin:0">新增图片必须先点选 Winter。删除题目会先保存题库，再删除图片；不会触碰训练标定素材。</p>
+  </aside>
+</main>
+
+<script src="../js/human.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('canvas');
+const ctx = canvas.getContext('2d');
+let human = null;
+let questions = [];
+let images = [];
+let writable = true;
+let current = null;
+let selectedId = null;
+let busy = false;
+let viewVersion = 0;
+let dirty = false;
+
+const HUMAN_CFG = {
+  modelBasePath: '../models/human/',
+  face: {
+    enabled: true,
+    detector: { modelPath:'blazeface.json', maxDetected:32, minConfidence:0.3, inputSize:512 },
+    mesh: { enabled:true }, description: { enabled:true }, emotion: { enabled:false },
+    iris: { enabled:false }, antispoof: { enabled:false }, liveness: { enabled:false },
+    age: { enabled:false }, gender: { enabled:false }
+  },
+  body: { enabled:false }, hand: { enabled:false }, object: { enabled:false }, gesture: { enabled:false }
+};
+
+function setStatus(text, kind) {
+  $('status').textContent = text;
+  $('status').className = 'status' + (kind ? ' ' + kind : '');
+}
+function imageUrl(src) { return '../' + src.replace(/^\.\//, ''); }
+function difficultyName(d) { return ({easy:'简单',normal:'普通',hard:'困难'})[d] || d; }
+function cloneQuestion(q) { return { ...q, hint:q.hint || '' }; }
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('图片加载失败'));
+    img.src = src;
+  });
+}
+
+async function loadState(preferId) {
+  if (dirty && !confirm('有尚未保存的修改，确定重新加载吗？')) return;
+  setStatus('正在读取题库…');
+  try {
+    const response = await fetch('/__challenge/state', { cache:'no-cache' });
+    if (!response.ok) throw new Error('本地接口不可用');
+    const state = await response.json();
+    questions = state.questions;
+    images = state.images;
+    writable = true;
+  } catch (e) {
+    const response = await fetch('../data/challenge/questions.json', { cache:'no-cache' });
+    questions = await response.json();
+    images = questions.map(q => ({ name:q.src.split('/').pop(), size:0 }));
+    writable = false;
+  }
+  dirty = false;
+  $('file').disabled = !writable;
+  $('upload-label').style.display = writable ? 'block' : 'none';
+  renderLibrary();
+  const id = preferId || selectedId;
+  const next = questions.find(q => q.id === id) || questions[0];
+  if (next) openQuestion(next.id);
+  else clearCurrent();
+  if (!writable) setStatus('线上只读模式：可以查看，增删改请在本地服务器打开', 'bad');
+}
+
+function renderLibrary() {
+  const filter = $('filter').value;
+  const shown = questions.filter(q => filter === 'all' || (filter === 'pending' ? q.answerIndex === null : q.difficulty === filter));
+  const used = new Set(questions.map(q => q.src.split('/').pop()));
+  const unused = images.filter(image => !used.has(image.name));
+  $('summary').textContent = questions.length + ' 题 · ' + images.length + ' 张图片 · ' + unused.length + ' 张未引用' + (writable ? '' : ' · 只读');
+  $('cards').innerHTML = '';
+  for (const q of shown) {
+    const card = document.createElement('button');
+    card.className = 'card' + (q.id === selectedId ? ' active' : '');
+    card.innerHTML = '<img loading="lazy" src="' + imageUrl(q.src) + '" alt=""><span><b>' + q.id + '</b><small>' +
+      difficultyName(q.difficulty) + ' · ' + (q.answerIndex === null ? '待选答案' : '答案：左起第 ' + (q.answerIndex + 1) + ' 个') + '</small></span>';
+    card.onclick = () => openQuestion(q.id);
+    $('cards').appendChild(card);
+  }
+  if (!shown.length) $('cards').innerHTML = '<div class="empty" style="padding:30px">这个分类暂时没有题目</div>';
+  const box = $('orphans');
+  box.innerHTML = '';
+  if (!unused.length) { box.textContent = '无'; return; }
+  for (const image of unused) {
+    const row = document.createElement('div');
+    row.className = 'orphan';
+    row.innerHTML = '<span title="' + image.name + '">' + image.name + '</span>';
+    const button = document.createElement('button');
+    button.className = 'danger';
+    button.textContent = '删除';
+    button.disabled = !writable;
+    button.onclick = () => deleteUnused(image.name);
+    row.appendChild(button);
+    box.appendChild(row);
+  }
+}
+
+function clearCurrent() {
+  current = null;
+  selectedId = null;
+  canvas.style.display = 'none';
+  $('empty').style.display = 'block';
+  $('current-name').textContent = '未选择题目';
+  $('question-path').textContent = '—';
+  $('face-count').textContent = '';
+  $('save').disabled = true;
+  $('delete').disabled = true;
+}
+
+async function openQuestion(id) {
+  const q = questions.find(item => item.id === id);
+  if (!q) return;
+  if (dirty && current && current.question.id !== q.id && !confirm('当前修改尚未保存，确定切换吗？')) return;
+  selectedId = id;
+  current = { question:cloneQuestion(q), isNew:false, file:null, uploaded:null, img:null, faces:[] };
+  dirty = false;
+  renderLibrary();
+  fillForm();
+  await prepareImage(imageUrl(q.src));
+}
+
+async function startNew(file) {
+  if (!writable || !file) return;
+  if (file.size > 8 * 1024 * 1024) { setStatus('图片超过 8MB，请压缩后再添加', 'bad'); return; }
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { setStatus('只支持 JPG、PNG、WebP', 'bad'); return; }
+  selectedId = null;
+  current = {
+    question:{ id:'新图片（保存后生成 ID）', src:file.name, answerIndex:null, difficulty:'normal', hint:'' },
+    isNew:true, file, uploaded:null, img:null, faces:[]
+  };
+  dirty = true;
+  fillForm();
+  renderLibrary();
+  await prepareImage(URL.createObjectURL(file));
+}
+
+function fillForm() {
+  if (!current) return;
+  $('current-name').textContent = current.question.id;
+  $('question-path').textContent = current.question.src;
+  $('difficulty').value = current.question.difficulty;
+  $('hint').value = current.question.hint;
+  $('difficulty').disabled = !writable;
+  $('hint').disabled = !writable;
+  $('save').disabled = true;
+  $('delete').disabled = !writable || current.isNew;
+}
+
+async function prepareImage(src) {
+  if (!current || !human) return;
+  const version = ++viewVersion;
+  busy = true;
+  $('save').disabled = true;
+  setStatus('检测人脸中…');
+  try {
+    const img = await loadImage(src);
+    if (version !== viewVersion) return;
+    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const result = await Promise.race([
+      human.detect(canvas),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('检测超时，请重新选择图片')), 15000))
+    ]);
+    if (version !== viewVersion) return;
+    current.img = img;
+    current.faces = (result.face || []).filter(face => face.embedding)
+      .map(face => ({ box:face.box.slice() })).sort((a, b) => a.box[0] - b.box[0]);
+    canvas.style.display = 'block';
+    $('empty').style.display = 'none';
+    $('face-count').textContent = current.faces.length + ' 张人脸';
+    if (!current.faces.length) {
+      setStatus('没有检测到有效人脸，这张图片不能作为题目', 'bad');
+    } else if (current.question.answerIndex === null || current.question.answerIndex >= current.faces.length) {
+      current.question.answerIndex = null;
+      setStatus('请点击金冬天的人脸（也可按数字键 1–9）', 'bad');
+    } else {
+      setStatus('绿框是当前答案；点击其他人脸可修改', 'ok');
+    }
+    draw();
+  } catch (e) {
+    if (version !== viewVersion) return;
+    console.error(e);
+    current.faces = [];
+    setStatus('处理失败：' + e.message, 'bad');
+  } finally {
+    if (version === viewVersion) {
+      busy = false;
+      updateSaveState();
+    }
+  }
+}
+
+function draw() {
+  if (!current || !current.img) return;
+  ctx.drawImage(current.img, 0, 0, canvas.width, canvas.height);
+  const fontSize = Math.max(17, Math.round(canvas.width * 0.022));
+  const pad = Math.round(fontSize * 0.3);
+  current.faces.forEach((face, i) => {
+    const selected = i === current.question.answerIndex;
+    const [x,y,w,h] = face.box;
+    ctx.lineWidth = Math.max(3, Math.round(canvas.width * 0.003));
+    ctx.strokeStyle = selected ? '#13845c' : '#356dff';
+    ctx.strokeRect(x,y,w,h);
+    const label = selected ? (i + 1) + ' · 金冬天' : String(i + 1);
+    ctx.font = '600 ' + fontSize + 'px "Microsoft YaHei",sans-serif';
+    const bh = fontSize + pad * 2;
+    const by = y - bh < 3 ? y : y - bh;
+    ctx.fillStyle = selected ? '#13845c' : 'rgba(53,70,100,.9)';
+    ctx.fillRect(x,by,ctx.measureText(label).width + pad * 2,bh);
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label,x + pad,by + bh / 2);
+  });
+}
+
+function pickFace(index) {
+  if (!current || busy || !writable || !current.faces[index]) return;
+  current.question.answerIndex = index;
+  dirty = true;
+  draw();
+  updateSaveState();
+  setStatus('已选择左起第 ' + (index + 1) + ' 个人，点击“保存修改”生效', 'ok');
+}
+function updateSaveState() {
+  $('save').disabled = !writable || busy || !current || current.question.answerIndex === null || !current.faces.length;
+}
+function editedQuestion() {
+  return {
+    ...current.question, answerIndex:current.question.answerIndex,
+    difficulty:$('difficulty').value, hint:$('hint').value.trim()
+  };
+}
+
+async function saveCurrent() {
+  if (!current || !writable || busy || current.question.answerIndex === null) return;
+  busy = true;
+  updateSaveState();
+  setStatus(current.isNew && !current.uploaded ? '正在上传图片…' : '正在保存题库…');
+  try {
+    if (current.isNew && !current.uploaded) {
+      const response = await fetch('/__challenge/image', { method:'POST', headers:{'Content-Type':current.file.type}, body:current.file });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || '图片上传失败');
+      current.uploaded = data;
+      current.question.id = data.id;
+      current.question.src = data.src;
+    }
+    const edited = editedQuestion();
+    const next = current.isNew ? questions.concat(edited) : questions.map(q => q.id === selectedId ? edited : q);
+    const response = await fetch('/__challenge/questions', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(next) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || '题库保存失败');
+    questions = next;
+    selectedId = edited.id;
+    current.isNew = false;
+    dirty = false;
+    setStatus('已保存', 'ok');
+    await loadState(selectedId);
+  } catch (e) {
+    setStatus('保存失败：' + e.message + (current.uploaded ? '；图片已上传，可直接重试保存，不会重复上传' : ''), 'bad');
+  } finally {
+    busy = false;
+    updateSaveState();
+  }
+}
+
+async function deleteCurrent() {
+  if (!current || current.isNew || !writable || busy) return;
+  const q = current.question;
+  if (!confirm('确定删除题目“' + q.id + '”及题库中的图片文件吗？训练原图会保留，不影响模型效果。')) return;
+  busy = true;
+  try {
+    const next = questions.filter(item => item.id !== q.id);
+    const response = await fetch('/__challenge/questions', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(next) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || '题库保存失败');
+    const name = q.src.split('/').pop();
+    const imageResponse = await fetch('/__challenge/image?name=' + encodeURIComponent(name), { method:'DELETE' });
+    const imageData = await imageResponse.json();
+    questions = next;
+    selectedId = next[0] ? next[0].id : null;
+    dirty = false;
+    if (!imageResponse.ok) setStatus('题目已删除，但图片待清理：' + imageData.error, 'bad');
+    else setStatus('题目和图片已删除', 'ok');
+    await loadState(selectedId);
+  } catch (e) {
+    setStatus('删除失败：' + e.message, 'bad');
+  } finally {
+    busy = false;
+    updateSaveState();
+  }
+}
+
+async function deleteUnused(name) {
+  if (!writable || !confirm('确定删除未引用图片“' + name + '”吗？')) return;
+  const response = await fetch('/__challenge/image?name=' + encodeURIComponent(name), { method:'DELETE' });
+  const data = await response.json();
+  if (!response.ok) { setStatus(data.error || '删除失败', 'bad'); return; }
+  dirty = false;
+  await loadState(selectedId);
+}
+
+canvas.addEventListener('click', event => {
+  if (!current || busy) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * canvas.width / rect.width;
+  const y = (event.clientY - rect.top) * canvas.height / rect.height;
+  const index = current.faces.findIndex(face => x >= face.box[0] && x <= face.box[0] + face.box[2] && y >= face.box[1] && y <= face.box[1] + face.box[3]);
+  if (index >= 0) pickFace(index);
+});
+$('file').addEventListener('change', event => { startNew(event.target.files[0]); event.target.value = ''; });
+$('filter').addEventListener('change', renderLibrary);
+$('difficulty').addEventListener('change', () => { if (current) { current.question.difficulty = $('difficulty').value; dirty = true; updateSaveState(); } });
+$('hint').addEventListener('input', () => { if (current) { current.question.hint = $('hint').value; dirty = true; updateSaveState(); } });
+$('save').onclick = saveCurrent;
+$('delete').onclick = deleteCurrent;
+$('reload').onclick = () => loadState(selectedId);
+window.addEventListener('keydown', event => {
+  if (/^[1-9]$/.test(event.key) && document.activeElement.tagName !== 'TEXTAREA') pickFace(Number(event.key) - 1);
+});
+
+(async () => {
+  try {
+    const Ctor = Human.Human || Human;
+    human = new Ctor(HUMAN_CFG);
+    await human.load();
+    setStatus('模型已加载，正在读取题库…', 'ok');
+    await loadState();
+  } catch (e) {
+    console.error(e);
+    setStatus('初始化失败：' + e.message, 'bad');
+  }
+})();
+</script>
+</body>
+</html>
