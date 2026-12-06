@@ -521,6 +521,7 @@ async function showChallengeQuestion(i) {
   updateChallengeStats();
 
   const question = challengeRound[i];
+  const t0 = performance.now();
   try {
     const img = await loadImage(question.src);
     const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
@@ -529,8 +530,8 @@ async function showChallengeQuestion(i) {
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     lastImage = img;
 
-    const t0 = performance.now();
     const res = await human.detect(canvas);
+    // AI 用时包含取图、解码和检测的完整过程（loading 期间），不只算 detect 调用
     const aiMs = Math.round(performance.now() - t0);
     const faces = (res.face || []).filter(f => f.embedding).map(f => ({
       box: { x: f.box[0], y: f.box[1], width: f.box[2], height: f.box[3] },
@@ -594,10 +595,10 @@ function submitChallengeAnswer(faceIndex) {
   challengeStats.revealed++;
   challengeStats.userMs += c.durationMs;
   challengeStats.aiMs += c.aiMs;
-  // 计分：答对且比 AI 识别更快，玩家得 1 分，否则 AI 得 1 分
+  // 计分：玩家答对且比 AI 快才得分；AI 必须自己答对才能得分，答错或未识别不得分
   const playerWin = userCorrect && c.durationMs < c.aiMs;
   if (playerWin) challengeStats.user++;
-  else challengeStats.ai++;
+  else if (aiCorrect) challengeStats.ai++;
   if (userCorrect) challengeStats.correctUser++;
   if (aiCorrect) challengeStats.correctAi++;
   updateChallengeStats();
@@ -628,8 +629,11 @@ function renderChallengeVerdict(c, userCorrect, ai, aiCorrect, playerWin) {
   } else {
     lines.push('AI 这题没找到叽米蒸（最高分低于阈值）');
   }
-  lines.push('你用时 ' + fmtMs(c.durationMs) + ' · AI 识别 ' + fmtMs(c.aiMs) +
-    ' → ' + (playerWin ? '你更快，你得 1 分' : (userCorrect ? 'AI 更快，AI 得 1 分' : '答错不得分，AI 得 1 分')));
+  let scoreNote;
+  if (playerWin) scoreNote = '你答对且更快，你得 1 分';
+  else if (aiCorrect) scoreNote = (userCorrect ? '你答对但比 AI 慢，' : '你没答对，') + 'AI 答对得 1 分';
+  else scoreNote = ai.found ? 'AI 也答错，双方都不得分' : 'AI 未能识别，双方都不得分';
+  lines.push('你用时 ' + fmtMs(c.durationMs) + ' · AI 识别 ' + fmtMs(c.aiMs) + ' → ' + scoreNote);
   if (userCorrect) lines.push('5 秒后自动进入下一题');
   chVerdictEl.innerHTML = lines.join('<br>');
 }
