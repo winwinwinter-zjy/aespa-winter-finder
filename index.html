@@ -239,11 +239,11 @@
     </div>
 
     <div id="mode-challenge" class="mode">
-      <div class="row"><label>挑战难度</label><output id="difficulty-note">AI +1 秒</output></div>
+      <div class="row"><label>挑战难度</label><output id="difficulty-note">AI +2 秒</output></div>
       <div class="difficulty-picker" role="group" aria-label="挑战难度">
-        <button type="button" class="difficulty-option" data-challenge-difficulty="easy" aria-pressed="false">简单 +2秒</button>
-        <button type="button" class="difficulty-option active" data-challenge-difficulty="normal" aria-pressed="true">一般 +1秒</button>
-        <button type="button" class="difficulty-option" data-challenge-difficulty="hard" aria-pressed="false">困难 +0.5秒</button>
+        <button type="button" class="difficulty-option" data-challenge-difficulty="easy" aria-pressed="false">简单 +3秒</button>
+        <button type="button" class="difficulty-option active" data-challenge-difficulty="normal" aria-pressed="true">一般 +2秒</button>
+        <button type="button" class="difficulty-option" data-challenge-difficulty="hard" aria-pressed="false">困难 +1秒</button>
       </div>
       <button class="btn" id="start-challenge">开始挑战（10 题）</button>
 
@@ -261,7 +261,7 @@
         <button class="btn secondary" id="ch-next" style="display:none">下一题</button>
         <button class="btn ghost" id="ch-restart">再来一局</button>
       </div>
-      <p class="note">AI 挑战用时 = 纯识别时间 + 所选难度加成（困难 0.5 秒、一般 1 秒、简单 2 秒），开局后锁定，结算后可更改。<br>挑战题内置答案，不需要上传照片；AI 预测仍使用本地模型实时计算。<br><a href="./tools/challenge-admin.html" style="color:var(--accent)">本地管理题库：整理、增删图片</a></p>
+      <p class="note">AI 挑战用时 = 纯识别时间 + 所选难度加成（困难 1 秒、一般 2 秒、简单 3 秒），开局后锁定，结算后可更改。<br>挑战题内置答案，不需要上传照片；AI 预测仍使用本地模型实时计算。<br><a href="./tools/challenge-admin.html" style="color:var(--accent)">本地管理题库：整理、增删图片</a></p>
     </div>
 
     <div class="spacer"></div>
@@ -303,9 +303,9 @@ const MAX_SIDE = 1600;
 const CHALLENGE_MAX_SIDE = 1200;
 const ROUND_SIZE = 10;
 const CHALLENGE_DIFFICULTY = {
-  hard: { label: '困难', extraMs: 500 },
-  normal: { label: '一般', extraMs: 1000 },
-  easy: { label: '简单', extraMs: 2000 }
+  hard: { label: '困难', extraMs: 1000 },
+  normal: { label: '一般', extraMs: 2000 },
+  easy: { label: '简单', extraMs: 3000 }
 };
 
 const statusEl = document.getElementById('status');
