@@ -287,6 +287,7 @@ const REF_DESC = REF_DIR + 'human-descriptors.json';
 const CLF_DESC = REF_DIR + 'classifier.json';
 const CHALLENGE_QUESTIONS = './data/challenge/questions.json';
 const MAX_SIDE = 1600;
+const CHALLENGE_MAX_SIDE = 1200;
 const ROUND_SIZE = 10;
 
 const statusEl = document.getElementById('status');
@@ -324,6 +325,9 @@ let autoNextTimer = 0;
 let challengeIndex = 0;
 let challengeStats = null;
 let currentChallenge = null;
+let challengeEpoch = 0;
+const challengePrepared = new Map();
+let detectQueue = Promise.resolve();
 
 const HUMAN_CFG = {
   modelBasePath: './models/human/',
@@ -356,10 +360,18 @@ function cosDist(a, b) {
   return 1 - dot / Math.sqrt(na * nb);
 }
 
+// human.js 不同时执行多个检测，避免后台预识别与重开、自由识别互相干扰
+function runDetect(input) {
+  const task = detectQueue.then(() => human.detect(input));
+  detectQueue = task.catch(() => {});
+  return task;
+}
+
 async function loadModels() {
   const Ctor = (typeof Human !== 'undefined' && Human.Human) ? Human.Human : Human;
   human = new Ctor(HUMAN_CFG);
   await human.load();
+  await human.warmup();
   try {
     const res = await fetch(CLF_DESC, { cache: 'no-cache' });
     if (res.ok) {
@@ -408,7 +420,7 @@ async function loadRefs() {
   for (let i = 0; i < files.length; i++) {
     try {
       const img = await loadImage(REF_DIR + files[i]);
-      const r = await human.detect(img);
+      const r = await runDetect(img);
       const f = (r.face || []).slice().sort((a, b) => b.box[2] * b.box[3] - a.box[2] * a.box[3])[0];
       if (f && f.embedding) refs.push({ name: files[i], vec: f.embedding });
     } catch (e) {
@@ -458,6 +470,10 @@ async function saveRefs() {
 function setMode(next) {
   clearTimeout(autoNextTimer);
   hideResult();
+  if (next !== 'challenge') {
+    challengeEpoch++;
+    challengePrepared.clear();
+  }
   stageEl.classList.remove('loading');
   mode = next;
   document.getElementById('tab-free').classList.toggle('active', mode === 'free');
@@ -485,6 +501,8 @@ function startChallenge() {
   if (!challengeQuestions.length) { setStatus('挑战题库为空：缺少 data/challenge/questions.json', 'bad'); return; }
   clearTimeout(autoNextTimer);
   hideResult();
+  challengeEpoch++;
+  challengePrepared.clear();
   challengeRound = shuffle(challengeQuestions).slice(0, Math.min(ROUND_SIZE, challengeQuestions.length));
   challengeIndex = 0;
   challengeStats = { user: 0, ai: 0, correctUser: 0, correctAi: 0, userMs: 0, aiMs: 0, revealed: 0, skipped: 0 };
@@ -506,10 +524,52 @@ function updateChallengeStats() {
 }
 function fmtMs(ms) { return (ms / 1000).toFixed(2) + ' 秒'; }
 
+async function prepareChallengeQuestion(question) {
+  const t0 = performance.now();
+  const img = await loadImage(question.src);
+  const scale = Math.min(1, CHALLENGE_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+  const detectCanvas = document.createElement('canvas');
+  detectCanvas.width = Math.round(img.naturalWidth * scale);
+  detectCanvas.height = Math.round(img.naturalHeight * scale);
+  detectCanvas.getContext('2d').drawImage(img, 0, 0, detectCanvas.width, detectCanvas.height);
+
+  const res = await runDetect(detectCanvas);
+  // 无论前台等待还是后台预识别，都记录该题真实的取图、解码和检测耗时
+  const aiMs = Math.round(performance.now() - t0);
+  const faces = (res.face || []).filter(f => f.embedding).map(f => ({
+    box: { x: f.box[0], y: f.box[1], width: f.box[2], height: f.box[3] },
+    distance: bestDistance(f.embedding),
+    prob: clf ? clfProb(f.embedding) : null
+  })).sort((a, b) => a.box.x - b.box.x);
+  return {
+    img, width: detectCanvas.width, height: detectCanvas.height, faces, aiMs,
+    unstable: faces.length === 0 || question.answerIndex >= faces.length
+  };
+}
+
+function prefetchChallengeQuestion(question) {
+  if (challengePrepared.has(question.src)) return challengePrepared.get(question.src);
+  const promise = prepareChallengeQuestion(question);
+  challengePrepared.set(question.src, promise);
+  promise.catch(() => {
+    if (challengePrepared.get(question.src) === promise) challengePrepared.delete(question.src);
+  });
+  return promise;
+}
+
+function prefetchNextChallenge(i) {
+  if (i + 1 >= challengeRound.length) return;
+  prefetchChallengeQuestion(challengeRound[i + 1]).catch(err => {
+    console.warn('下一题预识别失败，切题时会重试', err);
+  });
+}
+
 async function showChallengeQuestion(i) {
   clearTimeout(autoNextTimer);
   hideResult();
   if (i < 0 || i >= challengeRound.length) { finishChallenge(); return; }
+  const epoch = challengeEpoch;
+  const question = challengeRound[i];
   challengeIndex = i;
   currentChallenge = null;
   stageEl.classList.add('has', 'loading');
@@ -520,32 +580,19 @@ async function showChallengeQuestion(i) {
   chVerdictEl.textContent = 'AI 识别中，请稍候…';
   updateChallengeStats();
 
-  const question = challengeRound[i];
-  const t0 = performance.now();
   try {
-    const img = await loadImage(question.src);
-    const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-    canvas.width = Math.round(img.naturalWidth * scale);
-    canvas.height = Math.round(img.naturalHeight * scale);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    lastImage = img;
-
-    const res = await human.detect(canvas);
-    // AI 用时包含取图、解码和检测的完整过程（loading 期间），不只算 detect 调用
-    const aiMs = Math.round(performance.now() - t0);
-    const faces = (res.face || []).filter(f => f.embedding).map(f => ({
-      box: { x: f.box[0], y: f.box[1], width: f.box[2], height: f.box[3] },
-      distance: bestDistance(f.embedding),
-      prob: clf ? clfProb(f.embedding) : null
-    })).sort((a, b) => a.box.x - b.box.x);
-
-    const unstable = faces.length === 0 || question.answerIndex >= faces.length;
+    const prepared = await prefetchChallengeQuestion(question);
+    if (epoch !== challengeEpoch || mode !== 'challenge' || challengeRound[i] !== question) return;
+    canvas.width = prepared.width;
+    canvas.height = prepared.height;
+    lastImage = prepared.img;
     currentChallenge = {
-      question, img, faces, answered: false, unstable, aiMs,
+      question, img: prepared.img, faces: prepared.faces, answered: false,
+      unstable: prepared.unstable, aiMs: prepared.aiMs,
       userIndex: -1, aiIndex: -1, aiFound: false, startedAt: 0
     };
     stageEl.classList.remove('loading');
-    if (unstable) {
+    if (prepared.unstable) {
       challengeStats.skipped++;
       challengeStats.revealed++;
       chVerdictEl.className = 'verdict miss';
@@ -554,6 +601,7 @@ async function showChallengeQuestion(i) {
       chNextEl.style.display = 'inline-block';
       updateChallengeStats();
       drawChallenge();
+      prefetchNextChallenge(i);
       return;
     }
     if (question.hint) {
@@ -563,9 +611,11 @@ async function showChallengeQuestion(i) {
     chVerdictEl.className = 'verdict';
     chVerdictEl.innerHTML = '第 ' + (i + 1) + ' / ' + challengeRound.length + ' 题：点击你认为是叽米蒸的那张脸';
     drawChallenge();
-    // 图片真正显示出来后才开始计玩家用时
+    // 图片真正显示出来后才开始计玩家用时，后台预识别不计入玩家用时
     currentChallenge.startedAt = Date.now();
+    prefetchNextChallenge(i);
   } catch (err) {
+    if (epoch !== challengeEpoch || mode !== 'challenge') return;
     console.error(err);
     stageEl.classList.remove('loading');
     chVerdictEl.className = 'verdict miss';
@@ -773,7 +823,7 @@ async function analyzeImage(img) {
   verdictEl.className = 'verdict';
 
   const t0 = performance.now();
-  const res = await human.detect(canvas);
+  const res = await runDetect(canvas);
   const aiMs = Math.round(performance.now() - t0);
   const faces = (res.face || []).filter(f => f.embedding);
 
