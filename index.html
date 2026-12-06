@@ -52,6 +52,13 @@
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 5px; border-radius: 13px; background:#f7ecd5; }
   .tab { text-align:center; padding:10px 8px; border-radius:9px; cursor:pointer; color:var(--muted); font-weight:600; }
   .tab.active { background:#fffdf6; color:#b8791d; box-shadow:0 4px 12px rgba(216,169,88,.28); }
+  .difficulty-picker { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+  .difficulty-option {
+    border:1px solid var(--line); border-radius:9px; padding:9px 4px; cursor:pointer;
+    background:#f8f1e2; color:var(--muted); font:inherit; font-size:12px; font-weight:600;
+  }
+  .difficulty-option.active { background:#fffdf6; color:#b8791d; border-color:var(--accent-2); box-shadow:0 3px 10px rgba(216,169,88,.22); }
+  .difficulty-option:disabled { cursor:default; opacity:.68; }
   .mode { display: none; flex-direction: column; gap: 14px; }
   .mode.active { display: flex; }
   .status {
@@ -232,6 +239,12 @@
     </div>
 
     <div id="mode-challenge" class="mode">
+      <div class="row"><label>挑战难度</label><output id="difficulty-note">AI +1 秒</output></div>
+      <div class="difficulty-picker" role="group" aria-label="挑战难度">
+        <button type="button" class="difficulty-option" data-challenge-difficulty="easy" aria-pressed="false">简单 +2秒</button>
+        <button type="button" class="difficulty-option active" data-challenge-difficulty="normal" aria-pressed="true">一般 +1秒</button>
+        <button type="button" class="difficulty-option" data-challenge-difficulty="hard" aria-pressed="false">困难 +0.5秒</button>
+      </div>
       <button class="btn" id="start-challenge">开始挑战（10 题）</button>
 
       <div class="grid">
@@ -248,7 +261,7 @@
         <button class="btn secondary" id="ch-next" style="display:none">下一题</button>
         <button class="btn ghost" id="ch-restart">再来一局</button>
       </div>
-      <p class="note">AI 挑战用时 = 纯识别时间 + 难度加成（困难 0.5 秒、一般 1 秒、简单 2 秒）。<br>挑战题内置答案，不需要上传照片；AI 预测仍使用本地模型实时计算。<br><a href="./tools/challenge-admin.html" style="color:var(--accent)">本地管理题库：整理、增删图片</a></p>
+      <p class="note">AI 挑战用时 = 纯识别时间 + 所选难度加成（困难 0.5 秒、一般 1 秒、简单 2 秒），开局后锁定，结算后可更改。<br>挑战题内置答案，不需要上传照片；AI 预测仍使用本地模型实时计算。<br><a href="./tools/challenge-admin.html" style="color:var(--accent)">本地管理题库：整理、增删图片</a></p>
     </div>
 
     <div class="spacer"></div>
@@ -316,6 +329,8 @@ const chUserEl = document.getElementById('ch-user');
 const chAiEl = document.getElementById('ch-ai');
 const chTimeEl = document.getElementById('ch-time');
 const chNextEl = document.getElementById('ch-next');
+const difficultyNoteEl = document.getElementById('difficulty-note');
+const difficultyButtons = document.querySelectorAll('[data-challenge-difficulty]');
 
 let refs = [];
 let clf = null;
@@ -330,6 +345,8 @@ let autoNextTimer = 0;
 let challengeIndex = 0;
 let challengeStats = null;
 let currentChallenge = null;
+let selectedDifficulty = 'normal';
+let challengeDifficulty = 'normal';
 let challengeEpoch = 0;
 const challengeImages = new Map();
 const challengePrepared = new Map();
@@ -483,6 +500,7 @@ function setMode(next) {
     challengeEpoch++;
     challengeImages.clear();
     challengePrepared.clear();
+    setDifficultyControls(true);
   }
   stageEl.classList.remove('loading');
   mode = next;
@@ -506,12 +524,30 @@ function shuffle(arr) {
   return a;
 }
 
+function selectChallengeDifficulty(key) {
+  const rule = CHALLENGE_DIFFICULTY[key];
+  if (!rule) return;
+  selectedDifficulty = key;
+  difficultyButtons.forEach(button => {
+    const active = button.dataset.challengeDifficulty === key;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  difficultyNoteEl.textContent = 'AI +' + (rule.extraMs / 1000) + ' 秒';
+}
+
+function setDifficultyControls(enabled) {
+  difficultyButtons.forEach(button => { button.disabled = !enabled; });
+}
+
 async function startChallenge() {
   if (!human || !refs.length) { setStatus('模型还没准备好，请稍等', 'bad'); return; }
   if (!challengeQuestions.length) { setStatus('挑战题库为空：缺少 data/challenge/questions.json', 'bad'); return; }
   clearTimeout(autoNextTimer);
   hideResult();
   const epoch = ++challengeEpoch;
+  challengeDifficulty = selectedDifficulty;
+  setDifficultyControls(false);
   challengeImages.clear();
   challengePrepared.clear();
   challengeRound = shuffle(challengeQuestions).slice(0, Math.min(ROUND_SIZE, challengeQuestions.length));
@@ -541,6 +577,7 @@ async function startChallenge() {
     if (epoch !== challengeEpoch || mode !== 'challenge') return;
     console.error(err);
     stageEl.classList.remove('loading');
+    setDifficultyControls(true);
     chVerdictEl.className = 'verdict miss';
     chVerdictEl.textContent = '本局图片准备失败：' + err.message;
   }
@@ -583,7 +620,7 @@ async function prepareChallengeQuestion(question) {
     distance: bestDistance(f.embedding),
     prob: clf ? clfProb(f.embedding) : null
   })).sort((a, b) => a.box.x - b.box.x);
-  const difficulty = CHALLENGE_DIFFICULTY[question.difficulty] || CHALLENGE_DIFFICULTY.normal;
+  const difficulty = CHALLENGE_DIFFICULTY[challengeDifficulty];
   return {
     ...image, faces, aiDetectMs, aiExtraMs: difficulty.extraMs,
     aiScoreMs: aiDetectMs + difficulty.extraMs, difficultyLabel: difficulty.label,
@@ -780,6 +817,7 @@ function drawChallenge() {
 function finishChallenge() {
   clearTimeout(autoNextTimer);
   stageEl.classList.remove('show-hint', 'loading');
+  setDifficultyControls(true);
   if (!challengeStats) return;
   const s = challengeStats;
   const total = challengeRound.length;
@@ -988,6 +1026,9 @@ canvas.addEventListener('click', (ev) => {
 
 document.getElementById('tab-free').onclick = () => setMode('free');
 document.getElementById('tab-challenge').onclick = () => setMode('challenge');
+difficultyButtons.forEach(button => {
+  button.addEventListener('click', () => selectChallengeDifficulty(button.dataset.challengeDifficulty));
+});
 document.getElementById('start-challenge').onclick = () => startChallenge();
 document.getElementById('ch-restart').onclick = () => startChallenge();
 chNextEl.onclick = () => showChallengeQuestion(challengeIndex + 1);
