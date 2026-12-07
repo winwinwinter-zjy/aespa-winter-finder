@@ -243,7 +243,7 @@
       <div class="difficulty-picker" role="group" aria-label="挑战难度">
         <button type="button" class="difficulty-option" data-challenge-difficulty="easy" aria-pressed="false">简单 +3秒</button>
         <button type="button" class="difficulty-option active" data-challenge-difficulty="normal" aria-pressed="true">一般 +2秒</button>
-        <button type="button" class="difficulty-option" data-challenge-difficulty="hard" aria-pressed="false">困难 +1秒</button>
+        <button type="button" class="difficulty-option" data-challenge-difficulty="hard" aria-pressed="false">困难 +0.9秒</button>
       </div>
       <button class="btn" id="start-challenge">开始挑战（10 题）</button>
 
@@ -261,7 +261,7 @@
         <button class="btn secondary" id="ch-next" style="display:none">下一题</button>
         <button class="btn ghost" id="ch-restart">再来一局</button>
       </div>
-      <p class="note">AI 挑战用时 = 纯识别时间 + 所选难度加成（困难 1 秒、一般 2 秒、简单 3 秒），开局后锁定，结算后可更改。<br>挑战题内置答案，不需要上传照片；AI 预测仍使用本地模型实时计算。<br><a href="./tools/challenge-admin.html" style="color:var(--accent)">本地管理题库：整理、增删图片</a></p>
+      <p class="note">AI 挑战用时 = 设备归一化后的识别时间（最多 0.5 秒，手机和电脑同口径）+ 所选难度加成（困难 0.9 秒、一般 2 秒、简单 3 秒），开局后锁定，结算后可更改。<br>挑战题内置答案，不需要上传照片；AI 预测仍使用本地模型实时计算。<br><a href="./tools/challenge-admin.html" style="color:var(--accent)">本地管理题库：整理、增删图片</a></p>
     </div>
 
     <div class="spacer"></div>
@@ -303,10 +303,16 @@ const MAX_SIDE = 1600;
 const CHALLENGE_MAX_SIDE = 1200;
 const ROUND_SIZE = 10;
 const CHALLENGE_DIFFICULTY = {
-  hard: { label: '困难', extraMs: 1000 },
+  hard: { label: '困难', extraMs: 900 },
   normal: { label: '一般', extraMs: 2000 },
   easy: { label: '简单', extraMs: 3000 }
 };
+// 设备性能校准：用固定图片测出本机速度，把检测耗时换算成参考桌面的等价耗时
+const BENCH_IMAGE = './data/challenge/challenge-beach-01.png';
+const BENCH_REF_MS = 120;          // 参考桌面在这张基准图上的目标检测耗时
+const BENCH_RUNS = 3;
+const DETECT_CONTRIB_MAX_MS = 500; // 归一化后计入 AI 用时的检测耗时上限
+let deviceFactor = 1;              // 本机相对参考桌面的慢速倍数
 
 const statusEl = document.getElementById('status');
 const verdictEl = document.getElementById('verdict');
@@ -391,6 +397,30 @@ function runDetect(input, onStart) {
   });
   detectQueue = task.catch(() => {});
   return task;
+}
+
+async function calibrateDevice() {
+  try {
+    const img = await loadImage(BENCH_IMAGE);
+    const scale = Math.min(1, CHALLENGE_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const bench = document.createElement('canvas');
+    bench.width = Math.round(img.naturalWidth * scale);
+    bench.height = Math.round(img.naturalHeight * scale);
+    bench.getContext('2d').drawImage(img, 0, 0, bench.width, bench.height);
+    const samples = [];
+    for (let i = 0; i < BENCH_RUNS; i++) {
+      const t0 = performance.now();
+      await runDetect(bench);
+      samples.push(performance.now() - t0);
+    }
+    samples.shift(); // 首次检测含着色器编译，丢弃
+    samples.sort((a, b) => a - b);
+    const median = samples[Math.floor(samples.length / 2)];
+    deviceFactor = Math.min(30, Math.max(0.4, median / BENCH_REF_MS));
+  } catch (e) {
+    console.warn('设备性能校准失败，按参考桌面计算 AI 用时', e);
+    deviceFactor = 1;
+  }
 }
 
 async function loadModels() {
@@ -614,7 +644,9 @@ async function prepareChallengeQuestion(question) {
   let detectStartedAt = 0;
   const res = await runDetect(image.img, () => { detectStartedAt = performance.now(); });
   // 只记录排队结束后 human.detect 的实际执行时间，不含取图、解码、缩放和排队
-  const aiDetectMs = Math.round(performance.now() - detectStartedAt);
+  const rawDetectMs = Math.round(performance.now() - detectStartedAt);
+  // 按本机性能系数换算成参考桌面的等价耗时并限幅，避免手机和电脑差距过大
+  const aiDetectMs = Math.round(Math.min(DETECT_CONTRIB_MAX_MS, rawDetectMs / deviceFactor));
   const faces = (res.face || []).filter(f => f.embedding).map(f => ({
     box: { x: f.box[0], y: f.box[1], width: f.box[2], height: f.box[3] },
     distance: bestDistance(f.embedding),
@@ -622,7 +654,7 @@ async function prepareChallengeQuestion(question) {
   })).sort((a, b) => a.box.x - b.box.x);
   const difficulty = CHALLENGE_DIFFICULTY[challengeDifficulty];
   return {
-    ...image, faces, aiDetectMs, aiExtraMs: difficulty.extraMs,
+    ...image, faces, aiDetectMs, aiRawMs: rawDetectMs, aiExtraMs: difficulty.extraMs,
     aiScoreMs: aiDetectMs + difficulty.extraMs, difficultyLabel: difficulty.label,
     unstable: faces.length === 0 || question.answerIndex >= faces.length
   };
@@ -1037,6 +1069,8 @@ document.getElementById('r-again').onclick = () => startChallenge();
 (async () => {
   try {
     await loadModels();
+    setStatus('模型已加载，正在校准设备性能…', 'ok');
+    await calibrateDevice();
     setStatus('模型已加载，正在准备参考库…', 'ok');
     await Promise.all([loadRefs(), loadChallengeQuestions()]);
     finishReady();
