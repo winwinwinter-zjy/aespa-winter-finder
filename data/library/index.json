@@ -1,0 +1,1494 @@
+{
+ "version": 1,
+ "generatedFrom": "data/_migration-plan.json",
+ "categories": {
+  "group": "团体照",
+  "person": "个人照"
+ },
+ "splits": {
+  "train": "训练集",
+  "test": "测试集"
+ },
+ "items": [
+  {
+   "path": "data/library/group/test/challenge-mxbnugm9-9cc120.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnugm9-9cc120.jpg",
+   "bytes": 425110,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbnugwz-a0c462.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnugwz-a0c462.jpg",
+   "bytes": 265035,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbnuh6m-cbde76.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnuh6m-cbde76.jpg",
+   "bytes": 233250,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbnuhnt-69e17b.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnuhnt-69e17b.jpg",
+   "bytes": 328773,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbnui2s-ace9ff.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnui2s-ace9ff.jpg",
+   "bytes": 318960,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbnuilu-237a8b.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnuilu-237a8b.jpg",
+   "bytes": 268456,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbnuj3w-493de5.webp",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnuj3w-493de5.webp",
+   "bytes": 150130,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbnujc0-688b30.webp",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnujc0-688b30.webp",
+   "bytes": 35516,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbnujkw-cfc958.webp",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnujkw-cfc958.webp",
+   "bytes": 55626,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbnuk3z-f4fc45.webp",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbnuk3z-f4fc45.webp",
+   "bytes": 182750,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxboer83-96d0ce.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxboer83-96d0ce.jpg",
+   "bytes": 264198,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxboext1-54ba9d.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxboext1-54ba9d.jpg",
+   "bytes": 91730,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbof771-7be652.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbof771-7be652.jpg",
+   "bytes": 346887,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbofb96-041424.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbofb96-041424.jpg",
+   "bytes": 382628,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbofksp-07a1ba.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbofksp-07a1ba.jpg",
+   "bytes": 162136,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbofozc-f52be4.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbofozc-f52be4.jpg",
+   "bytes": 117694,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxboftfz-6469fb.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxboftfz-6469fb.jpg",
+   "bytes": 155190,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbofxds-3fa6f2.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbofxds-3fa6f2.jpg",
+   "bytes": 267533,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbog0y3-1b2f3a.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbog0y3-1b2f3a.jpg",
+   "bytes": 278641,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbog4eb-3c9244.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbog4eb-3c9244.jpg",
+   "bytes": 96430,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbog7y9-4df195.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbog7y9-4df195.jpg",
+   "bytes": 119756,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbogilq-2f4efa.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbogilq-2f4efa.jpg",
+   "bytes": 173486,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxboglt1-156a2d.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxboglt1-156a2d.jpg",
+   "bytes": 119197,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/challenge-mxbogpof-826670.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "data/challenge/challenge-mxbogpof-826670.jpg",
+   "bytes": 230936,
+   "why": "挑战题库，仅用于测试",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_001.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_001.jpg",
+   "bytes": 216752,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_002.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_002.jpg",
+   "bytes": 287796,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_003.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_003.jpg",
+   "bytes": 171287,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_004.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_004.jpg",
+   "bytes": 267955,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_005.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_005.jpg",
+   "bytes": 102978,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_006.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_006.jpg",
+   "bytes": 226999,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_007.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_007.jpg",
+   "bytes": 122600,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_008.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_008.jpg",
+   "bytes": 138303,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_009.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_009.jpg",
+   "bytes": 216698,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_010.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_010.jpg",
+   "bytes": 105549,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_011.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_011.jpg",
+   "bytes": 92686,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_012.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_012.jpg",
+   "bytes": 124698,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_013.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_013.jpg",
+   "bytes": 236645,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_014.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_014.jpg",
+   "bytes": 207354,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_015.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_015.jpg",
+   "bytes": 97193,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_016.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_016.jpg",
+   "bytes": 176008,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_017.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_017.jpg",
+   "bytes": 194518,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_018.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_018.jpg",
+   "bytes": 171616,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_019.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_019.jpg",
+   "bytes": 153707,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_020.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_020.jpg",
+   "bytes": 75605,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_021.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_021.jpg",
+   "bytes": 85545,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_022.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_022.jpg",
+   "bytes": 177876,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_023.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_023.jpg",
+   "bytes": 210869,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_024.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_024.jpg",
+   "bytes": 136204,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_025.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_025.jpg",
+   "bytes": 141385,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_026.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_026.jpg",
+   "bytes": 139681,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_027.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_027.jpg",
+   "bytes": 110101,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_028.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_028.jpg",
+   "bytes": 106788,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_029.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_029.jpg",
+   "bytes": 124008,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_030.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_030.jpg",
+   "bytes": 143856,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_031.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_031.jpg",
+   "bytes": 127230,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_032.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_032.jpg",
+   "bytes": 161953,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_033.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_033.jpg",
+   "bytes": 175232,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_034.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_034.jpg",
+   "bytes": 186905,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_035.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_035.jpg",
+   "bytes": 125913,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_036.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_036.jpg",
+   "bytes": 151370,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_037.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_037.jpg",
+   "bytes": 112633,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_038.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_038.jpg",
+   "bytes": 123633,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_039.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_039.jpg",
+   "bytes": 184446,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_040.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_040.jpg",
+   "bytes": 137386,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_041.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_041.jpg",
+   "bytes": 143417,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_042.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_042.jpg",
+   "bytes": 195417,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_043.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_043.jpg",
+   "bytes": 184937,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_044.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_044.jpg",
+   "bytes": 276618,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_045.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_045.jpg",
+   "bytes": 154760,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_046.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_046.jpg",
+   "bytes": 223999,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_047.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_047.jpg",
+   "bytes": 200151,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_048.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_048.jpg",
+   "bytes": 136583,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_049.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_049.jpg",
+   "bytes": 140409,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_050.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_050.jpg",
+   "bytes": 113019,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_051.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_051.jpg",
+   "bytes": 227760,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_052.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_052.jpg",
+   "bytes": 173767,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_053.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_053.jpg",
+   "bytes": 76636,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_054.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_054.jpg",
+   "bytes": 79370,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_055.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_055.jpg",
+   "bytes": 126404,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_056.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_056.jpg",
+   "bytes": 68526,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/person/train/winter_057.jpg",
+   "cat": "person",
+   "split": "train",
+   "trained": true,
+   "from": "data/idols/winter/winter_057.jpg",
+   "bytes": 98204,
+   "why": "Winter 单人参考图，参与判定",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_001.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_001.webp",
+   "bytes": 279464,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_002.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_002.webp",
+   "bytes": 130228,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_003.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_003.webp",
+   "bytes": 48358,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_004.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_004.webp",
+   "bytes": 59126,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_005.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_005.webp",
+   "bytes": 76180,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_006.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_006.webp",
+   "bytes": 827066,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_007.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_007.webp",
+   "bytes": 178960,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_008.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_008.webp",
+   "bytes": 248430,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_009.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_009.webp",
+   "bytes": 251120,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_010.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_010.webp",
+   "bytes": 294902,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_011.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_011.webp",
+   "bytes": 321648,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_012.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_012.webp",
+   "bytes": 290320,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_013.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_013.webp",
+   "bytes": 61024,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_014.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_014.webp",
+   "bytes": 41258,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_015.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_015.webp",
+   "bytes": 156028,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_016.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_016.webp",
+   "bytes": 73640,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_017.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_017.webp",
+   "bytes": 63352,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_019.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_019.webp",
+   "bytes": 110114,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_020.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_020.webp",
+   "bytes": 32852,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_021.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_021.webp",
+   "bytes": 63346,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_022.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_022.webp",
+   "bytes": 48732,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_023.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_023.webp",
+   "bytes": 55174,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_024.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_024.webp",
+   "bytes": 54074,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_025.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_025.webp",
+   "bytes": 55742,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_026.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_026.webp",
+   "bytes": 43284,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_027.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_027.webp",
+   "bytes": 130596,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_028.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_028.webp",
+   "bytes": 87036,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_029.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_029.webp",
+   "bytes": 63984,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_030.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_030.webp",
+   "bytes": 25122,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_031.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_031.webp",
+   "bytes": 31294,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_032.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_032.webp",
+   "bytes": 142396,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_033.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_033.webp",
+   "bytes": 154946,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_034.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_034.webp",
+   "bytes": 72354,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_035.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_035.webp",
+   "bytes": 124820,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_036.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_036.webp",
+   "bytes": 147420,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_037.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_037.webp",
+   "bytes": 193986,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_038.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_038.webp",
+   "bytes": 74850,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_039.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_039.webp",
+   "bytes": 64890,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_040.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_040.webp",
+   "bytes": 28464,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_041.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_041.webp",
+   "bytes": 134342,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_042.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_042.webp",
+   "bytes": 59710,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_043.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_043.webp",
+   "bytes": 135168,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_044.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_044.webp",
+   "bytes": 57874,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_045.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_045.webp",
+   "bytes": 49676,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_046.webp",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_046.webp",
+   "bytes": 48762,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_047.jpg",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_047.jpg",
+   "bytes": 58015,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_048.jpg",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_048.jpg",
+   "bytes": 68611,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/aespa_049.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "tests/aespa/aespa_049.jpg",
+   "bytes": 56397,
+   "why": "未参与训练",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_052.jpg",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_052.jpg",
+   "bytes": 42925,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/aespa_053.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "tests/aespa/aespa_053.jpg",
+   "bytes": 68824,
+   "why": "未参与训练",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_054.jpg",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_054.jpg",
+   "bytes": 65141,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_055.jpg",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_055.jpg",
+   "bytes": 60184,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_056.jpg",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_056.jpg",
+   "bytes": 66121,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/aespa_057.jpg",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/aespa/aespa_057.jpg",
+   "bytes": 37907,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/14E7F4F29E0ED96060350D11299C9647.png",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/update/14E7F4F29E0ED96060350D11299C9647.png",
+   "bytes": 265813,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/247057FC02CABAD2A739BF28A18C3E0C.png",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/update/247057FC02CABAD2A739BF28A18C3E0C.png",
+   "bytes": 156696,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/5DCC58A476035E551831456422343D01.png",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/update/5DCC58A476035E551831456422343D01.png",
+   "bytes": 78620,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/81288C95AB164FE9180E7A1AF3EB8DCB.png",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/update/81288C95AB164FE9180E7A1AF3EB8DCB.png",
+   "bytes": 124179,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/D28A126EAFA22F0FC3EDCAD1BB26B37D.png",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/update/D28A126EAFA22F0FC3EDCAD1BB26B37D.png",
+   "bytes": 257287,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/train/FBFB5615F1DE4A138B3A94E5A263A973.png",
+   "cat": "group",
+   "split": "train",
+   "trained": true,
+   "from": "tests/update/FBFB5615F1DE4A138B3A94E5A263A973.png",
+   "bytes": 144227,
+   "why": "labels.json 收录，分类器训练用过",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/IMG_2540.jpg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "tests/女团日常照片合集/IMG_2540.jpg",
+   "bytes": 179020,
+   "why": "未参与训练",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/IMG_2588.jpeg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "tests/女团日常照片合集/IMG_2588.jpeg",
+   "bytes": 1245760,
+   "why": "未参与训练",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/IMG_2590.jpeg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "tests/女团日常照片合集/IMG_2590.jpeg",
+   "bytes": 490759,
+   "why": "未参与训练",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/IMG_2591.jpeg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "tests/女团日常照片合集/IMG_2591.jpeg",
+   "bytes": 539772,
+   "why": "未参与训练",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/IMG_2592.jpeg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "tests/女团日常照片合集/IMG_2592.jpeg",
+   "bytes": 579740,
+   "why": "未参与训练",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/IMG_2593.jpeg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "tests/女团日常照片合集/IMG_2593.jpeg",
+   "bytes": 613184,
+   "why": "未参与训练",
+   "override": false
+  },
+  {
+   "path": "data/library/group/test/IMG_2606.jpeg",
+   "cat": "group",
+   "split": "test",
+   "trained": false,
+   "from": "tests/女团日常照片合集/IMG_2606.jpeg",
+   "bytes": 455090,
+   "why": "未参与训练",
+   "override": false
+  }
+ ]
+}
