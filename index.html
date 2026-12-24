@@ -81,7 +81,22 @@
     box-shadow: 0 0 0 4px rgba(232,162,58,.16);
     -webkit-text-fill-color: initial;
   }
-  .sub { font-size: 12px; color: var(--muted); margin: 6px 0 0; line-height: 1.65; }
+  .sub { font-size: 12px; color: var(--muted); margin: -6px 0 0; line-height: 1.65; }
+  .side-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .side-nav { flex: 0 0 auto; display: flex; gap: 6px; }
+  .side-nav-btn {
+    border: 1px solid #eedcb8; cursor: pointer; white-space: nowrap;
+    background: linear-gradient(180deg, #fffefa, #fff7e8); color: #a9721a;
+    font: inherit; font-size: 11px; font-weight: 700;
+    padding: 6px 11px; border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(186,145,72,.08);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .18s ease, background .2s ease;
+  }
+  .side-nav-btn:hover {
+    border-color: var(--accent-2); transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(216,169,88,.18);
+  }
+  .side-nav-btn:active { transform: translateY(0); }
   .tabs {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
     border-radius: 14px; background: #f5e8cf; border: 1px solid #efdfc0;
@@ -1120,10 +1135,14 @@
 </section>
 <div class="app">
   <aside class="panel side">
-    <div>
+    <div class="side-head">
       <h1>寻找叽米蒸</h1>
-      <p class="sub">在合照里找出叽米蒸（金冬天 Winter）。所有照片统一收在素材库（团体照/个人照 × 训练集/测试集），可以从素材库挑图体验，也可以上传照片让 AI 找，或挑战内置题库。</p>
+      <div class="side-nav">
+        <button type="button" class="side-nav-btn" id="side-about">相关说明</button>
+        <button type="button" class="side-nav-btn" id="side-home">返回首页</button>
+      </div>
     </div>
+    <p class="sub">在合照里找出叽米蒸（金冬天 Winter）。所有照片统一收在素材库（团体照/个人照 × 训练集/测试集），可以从素材库挑图体验，也可以上传照片让 AI 找，或挑战内置题库。</p>
 
     <div class="tabs">
       <div class="tab active" id="tab-free">自由识别</div>
@@ -2480,6 +2499,8 @@ fileEl.addEventListener('change', (ev) => {
 
 document.getElementById('open-library').onclick = openLibrary;
 document.getElementById('library-close').onclick = closeLibrary;
+document.getElementById('side-about').onclick = () => openAbout();
+document.getElementById('side-home').onclick = backToHome;
 
 // 开始页：单击推进，第三步的按钮进入对应板块
 function setIntroStep(next) {
@@ -2502,6 +2523,28 @@ function enterFromIntro(target) {
   if (target === 'library') setTimeout(openLibrary, 340);
 }
 
+// 从识图 / 挑战页面回到开始页：中断本局挑战，清空舞台与素材库
+function backToHome() {
+  closeAbout();
+  closeLibrary();
+  hideResult();
+  clearTimeout(autoNextTimer);
+  challengeEpoch++;
+  setDifficultyControls(true);
+  setMode('free');
+  stageEl.classList.remove('has', 'analyzing', 'loading', 'finishing');
+  clearAnalysis();
+  introStep = 0;
+  introEl.dataset.step = '0';
+  introEl.classList.remove('done');
+  document.body.classList.add('intro-open');
+  introEl.scrollTop = 0;
+  introTipEl.textContent = '点击任意处继续' + (appReady ? '' : '（模型加载中）');
+  try {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  } catch (e) { /* file:// 下忽略 */ }
+}
+
 // 相关说明：独立全屏页面，从开始页第四入口进入，返回回到开始页导航层
 const aboutEl = document.getElementById('about');
 let aboutDemosReady = false;
@@ -2515,7 +2558,9 @@ function openAbout() {
     if (location.hash !== '#about') history.replaceState(null, '', location.pathname + location.search + '#about');
   } catch (e) { /* file:// 下忽略 */ }
   initAboutDemos();
-  document.getElementById('about-back').focus({ preventScroll: true });
+  const backBtn = document.getElementById('about-back');
+  backBtn.textContent = introEl.classList.contains('done') ? '← 返回' : '← 返回首页';
+  backBtn.focus({ preventScroll: true });
 }
 function closeAbout() {
   aboutEl.classList.remove('open');
