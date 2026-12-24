@@ -927,6 +927,19 @@
   .inno p { margin: 0; font-size: 12.5px; line-height: 1.8; color: #6b5a3a; }
   .limit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .limit-grid .about-card h4 { margin: 0 0 8px; font-size: 14px; color: #8a621f; }
+  /* 名词解释 */
+  .gloss-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+  .gloss {
+    padding: 13px 16px; border-radius: 14px;
+    background: linear-gradient(180deg, #fffefa, #fffbf2);
+    border: 1px solid rgba(238,221,186,.95); box-shadow: var(--shadow-card);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  }
+  .gloss:hover { transform: translateY(-2px); border-color: #ecd7ad; box-shadow: 0 14px 30px rgba(186,145,72,.14); }
+  .gloss dt { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; margin: 0; font-size: 13.5px; font-weight: 700; color: #8a621f; }
+  .gloss dt span { font-size: 10.5px; font-weight: 400; color: #b3a184; letter-spacing: .02em; }
+  .gloss dd { margin: 5px 0 0; font-size: 12.5px; line-height: 1.85; color: #6b5a3a; }
+  .gloss dd b { color: #a9721a; }
   .limit-list { margin: 8px 0 0; padding: 0 0 0 18px; font-size: 12.5px; line-height: 1.85; color: #6b5a3a; }
   .limit-list b { color: #8a621f; }
   .about-foot {
@@ -945,7 +958,7 @@
   .about-bottom-back:active { transform: translateY(1px) scale(.995); }
   @media (max-width: 860px) {
     .about-two, .about-two.wide-left { grid-template-columns: 1fr; }
-    .inno-grid, .limit-grid { grid-template-columns: 1fr; }
+    .inno-grid, .limit-grid, .gloss-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 720px) {
     .flow { grid-template-columns: 1fr; justify-items: stretch; gap: 4px; }
@@ -978,10 +991,10 @@
   <div class="intro-stack">
     <div class="intro-layer intro-title-layer">
       <h1 class="intro-title">寻找叽米蒸</h1>
-      <p class="intro-kicker">一张合照，找出金冬天</p>
+      <p class="intro-kicker">一张合照，找出 aespa 的金冬天</p>
     </div>
     <div class="intro-layer intro-copy-layer">
-      <p class="intro-lead">这是一个纯前端的人脸识别小实验：上传合照后，模型会框出每一张脸、提取特征，再从参考库里找出最像 <strong>金冬天（Winter）</strong> 的那一个。</p>
+      <p class="intro-lead">金冬天（Winter，本名金旼炡）是韩国女团 <strong>aespa</strong> 的成员。这是一个纯前端的人脸识别小实验：上传合照后，模型会框出每一张脸、提取特征，再从参考库里找出最像她的那一个。</p>
       <ul class="intro-points">
         <li>检测与比对全部在本地完成，照片不会上传</li>
         <li>参考库来自 57 张 Winter 个人照，另有 80 道认人挑战题</li>
@@ -1018,6 +1031,7 @@
         <button type="button" data-about-jump="about-match">③ 比对判定</button>
         <button type="button" data-about-jump="about-stress">④ 边界实验</button>
         <button type="button" data-about-jump="about-map">⑤ 特征星图</button>
+        <button type="button" data-about-jump="about-term">名词解释</button>
         <button type="button" data-about-jump="about-innov">项目创新</button>
         <button type="button" data-about-jump="about-limit">边界与隐私</button>
       </nav>
@@ -1027,7 +1041,7 @@
     <section class="about-hero">
       <p class="about-eyebrow">相关说明</p>
       <h2 id="about-title">AI 是怎么在一张合照里认出金冬天的？</h2>
-      <p class="about-lead">「寻找叽米蒸」是一个<b>纯前端</b>的人脸识别实验：模型在浏览器里下载、运行，照片在本机解码和比对，不会上传到任何服务器。下面分三个步骤讲原理，再配两个可以动手试的实验（退化测试、特征星图），最后交代项目自己的设计亮点与边界。</p>
+      <p class="about-lead">「寻找叽米蒸」是一个<b>纯前端</b>的人脸识别实验：模型在浏览器里下载、运行，照片在本机解码和比对，不会上传到任何服务器。下面分三个步骤讲原理，再配两个可以动手试的实验（退化测试、特征星图），最后交代项目的设计亮点与边界；看不懂的词，末尾有一份<b>名词解释</b>可以查。</p>
       <div class="about-chips">
         <span>纯本地推理</span><span>可解释三判据</span><span>人工标定校准</span><span>素材库 × 题库</span>
       </div>
@@ -1074,7 +1088,7 @@
         </div>
         <div class="about-card">
           <div class="demo-frame" id="demo-frame">
-            <img src="./data/library/group/train/aespa_001.webp" alt="一张四人合照的检测演示" loading="lazy" decoding="async">
+            <img src="./data/library/group/test/IMG_2590.jpeg" alt="一张四人合照的检测演示" loading="lazy" decoding="async">
             <span class="demo-scan" aria-hidden="true"></span>
           </div>
           <div class="demo-bar">
@@ -1082,7 +1096,7 @@
             <span class="demo-status" id="demo-detect-status">准备检测…</span>
           </div>
           <p class="demo-pick" id="demo-detect-pick">点一下人脸框，可以查看它在原图里的坐标。</p>
-          <p class="about-tip">示例图是素材库里的 aespa_001.webp（1440 × 1080）。这 4 个框的位置来自项目的人脸标注数据，为方便演示直接使用，没有重新跑模型。</p>
+          <p class="about-tip">示例图是素材库里的 IMG_2590.jpeg（2000 × 1500）。这 4 个框是模型在这张图上实际检测出来的结果，坐标为原图像素。</p>
         </div>
       </div>
     </section>
@@ -1106,7 +1120,7 @@
             <span>距离 <b id="embed-dist">—</b></span>
           </div>
           <div class="embed-meter" aria-hidden="true"><i id="embed-sim-bar" style="width:0%"></i></div>
-          <p class="about-tip">示意：A 是参考库里真实的一张 Winter 特征向量；B 由 A 与一条固定随机向量按滑块比例混合。拖动滑块，看两条向量从「同一个人」渐渐变成「另一个人」。</p>
+          <p class="about-tip">示意：A 是参考库里真实的一张 Winter 特征向量；B 由 A 与一条固定随机向量按滑块比例混合。拖动滑块，看两条向量从「同一个人」渐渐变成「另一个人」。余弦相似度的定义见末尾名词解释。</p>
         </div>
         <div class="about-card">
           <p class="about-p"><b>数一数：</b>每一列小格 = 向量的一维，整条 = 1024 维。颜色越深，这一维的数值越大。</p>
@@ -1164,10 +1178,11 @@
                 <li><b>半脸遮挡</b>会破坏人脸关键点的对称性</li>
                 <li><b>低分辨率</b>最致命：检测框都可能定位不到</li>
                 <li>某一档显示「未检测到人脸」，说明模型在这一档已彻底失效</li>
+                <li>偶尔某一档不降反升也正常：不同退化方式对特征的影响不一样</li>
               </ul>
             </div>
           </div>
-          <p class="about-tip">每一档都是真实推理：用浏览器里的同一个模型重新检测、提特征、比对，不是预先写好的数字。默认基准图是参考库里的 winter_001.jpg；虚线是当前判定阈值，跌破它就等于「认不出」。基准档的百分比是模型对这张参考照的自信度，不是 100%。</p>
+          <p class="about-tip">每一档都是真实推理：用浏览器里的同一个模型重新检测、提特征、比对，不是预先写好的数字。默认基准图是 assets/demo/winter_selfie.jpg（Winter 的自拍近景，1206 × 1246）；虚线是当前判定阈值，跌破它就等于「认不出」。基准档的百分比是模型对这张照片的自信度，不是 100%。</p>
       </div>
     </section>
 
@@ -1202,6 +1217,68 @@
         </div>
         <p class="about-tip">投影与连线都没用到「谁是 Winter」这个标签。前两个主成分只保留了不到两成的方差：同一张脸的光线、造型差异，可能比人和人之间的差异还大，所以这张图上看到的是链而不是干净的团——它适合看「谁和谁连着」，不适合量绝对远近。团体照里如果出现 Winter 本人，也会自己挂到金色链上。</p>
       </div>
+    </section>
+
+    <section class="about-sec" id="about-term">
+      <h3 class="about-h3">名词解释<small>正文里出现过的术语，按出现顺序排一遍</small></h3>
+      <dl class="gloss-grid">
+        <div class="gloss">
+          <dt>人脸检测<span>face detection</span></dt>
+          <dd>先回答「脸在哪」：找出画面里每一张脸的矩形框和置信度，但<b>不判断是谁</b>。本项目用的是 BlazeFace，一个两百多 KB 的轻量卷积网络。</dd>
+        </div>
+        <div class="gloss">
+          <dt>关键点<span>landmarks</span></dt>
+          <dd>检测模型顺带输出的 6 个位置（双眼、鼻尖、双嘴角、耳侧），用来描述脸的朝向、辅助把人脸摆正再提特征。</dd>
+        </div>
+        <div class="gloss">
+          <dt>特征向量 / 嵌入<span>embedding</span></dt>
+          <dd>模型把一张脸压成的一串数字，本项目是 <b>1024 维</b>。同一个人不同照片的向量方向接近，不同人则差得远。可以把它想成这张脸的「指纹方向」。</dd>
+        </div>
+        <div class="gloss">
+          <dt>余弦相似度<span>cosine similarity</span></dt>
+          <dd>两条向量夹角的余弦值：<b>1</b> 表示方向完全一致（极像），<b>0</b> 表示互相垂直（没关系），<b>−1</b> 表示完全相反。它只看方向、不看长度，所以不受「照片整体偏亮/偏暗」这类幅度变化的干扰。</dd>
+        </div>
+        <div class="gloss">
+          <dt>余弦距离<span>cosine distance</span></dt>
+          <dd>就是 <b>1 − 余弦相似度</b>，值越小越像。识别结果里「最近参考」那条判据中的 <b>0.75</b>，就是一条经验分界线。</dd>
+        </div>
+        <div class="gloss">
+          <dt>L2 距离<span>euclidean distance</span></dt>
+          <dd>两点之间的直线距离（各维差值的平方和再开方）。向量长度已经归一化，所以它常被拿来衡量「和最近那张参考照差多远」。</dd>
+        </div>
+        <div class="gloss">
+          <dt>置信度<span>confidence / probability</span></dt>
+          <dd>0 到 1 之间的一个数，表示模型有多确定「这是 Winter」。它是模型自己给出的概率，<b>不等于准确率</b>。</dd>
+        </div>
+        <div class="gloss">
+          <dt>阈值<span>threshold</span></dt>
+          <dd>判定命中的门槛：置信度 <b>≥ 阈值</b> 判为「找到」，否则判为「没找到」。阈值调低容易误报，调高容易漏报，可以在自由识图里实时拖动。</dd>
+        </div>
+        <div class="gloss">
+          <dt>逻辑回归 / sigmoid<span>logistic regression</span></dt>
+          <dd>用一个权重向量给 1024 维特征加权求和，再用 S 形函数（sigmoid）把这个实数压到 0–1 之间，就得到置信度。本项目的这组权重，是在 54 张标注图 + 6 张反馈图上训练出来的。</dd>
+        </div>
+        <div class="gloss">
+          <dt>PCA / 主成分<span>principal component</span></dt>
+          <dd>一种降维方法：找出数据里<b>方差最大</b>的方向作为新坐标轴（第一主成分），再找与它垂直、方差次大的方向（第二主成分）。用这两个方向当横纵轴，就能把 1024 维画成平面上的点。</dd>
+        </div>
+        <div class="gloss">
+          <dt>方差解释比例<span>explained variance</span></dt>
+          <dd>前几个主成分一共保住了原来多少「信息量」。特征星图里只有约 <b>17%</b>，说明二维图丢掉了大量细节，所以它只适合看邻域、不适合量绝对远近。</dd>
+        </div>
+        <div class="gloss">
+          <dt>幂迭代<span>power iteration</span></dt>
+          <dd>不解 1024 × 1024 的协方差矩阵，而是反复用数据乘一个向量、再归一化，方向就会慢慢转到方差最大的那条轴上。特征星图的前两个主成分就是这么算的，几十次就收敛。</dd>
+        </div>
+        <div class="gloss">
+          <dt>训练集 / 测试集<span>train / test</span></dt>
+          <dd>用来调参数的照片叫训练集，只用来检验效果、不参与调参的叫测试集。本项目在参与标注的 226 张脸上自测约 98%，在完全没参与训练的 6 张图上只有 50%——两个数字说的不是一回事。</dd>
+        </div>
+        <div class="gloss">
+          <dt>误报 / 漏报<span>false positive / negative</span></dt>
+          <dd>把别人认成 Winter 叫误报，把 Winter 当成别人叫漏报。阈值是这两者之间的跷跷板：调低换召回，调高换准确。</dd>
+        </div>
+      </dl>
     </section>
 
     <section class="about-sec" id="about-innov">
@@ -1275,7 +1352,7 @@
         <button type="button" class="side-nav-btn" id="side-home">返回首页</button>
       </div>
     </div>
-    <p class="sub">在合照里找出叽米蒸（金冬天 Winter）。所有照片统一收在素材库（团体照/个人照 × 训练集/测试集），可以从素材库挑图体验，也可以上传照片让 AI 找，或挑战内置题库。</p>
+    <p class="sub">在合照里找出叽米蒸——aespa 成员金冬天（Winter）。所有照片统一收在素材库（团体照/个人照 × 训练集/测试集），可以从素材库挑图体验，也可以上传照片让 AI 找，或挑战内置题库。</p>
 
     <div class="tabs">
       <div class="tab active" id="tab-free">自由识别</div>
@@ -2710,14 +2787,14 @@ document.addEventListener('keydown', ev => {
 });
 
 // —— 说明页的交互演示 ——
-// 示例图 aespa_001.webp（1440×1080）上的 4 个人脸框，取自项目标注数据
+// 示例图 IMG_2590.jpeg（2000×1500）上的 4 个人脸框，由模型实测得到
 const ABOUT_FACES = [
-  { x: 153, y: 229, w: 223, h: 223 },
-  { x: 522, y: 254, w: 212, h: 212 },
-  { x: 785, y: 240, w: 221, h: 220 },
-  { x: 1114, y: 276, w: 240, h: 240 }
+  { x: 251, y: 419, w: 286, h: 286 },
+  { x: 646, y: 386, w: 247, h: 247 },
+  { x: 1029, y: 427, w: 262, h: 262 },
+  { x: 1370, y: 394, w: 279, h: 278 }
 ];
-const ABOUT_IMG_W = 1440, ABOUT_IMG_H = 1080;
+const ABOUT_IMG_W = 2000, ABOUT_IMG_H = 1500;
 
 function buildDetectDemo() {
   const frame = document.getElementById('demo-frame');
@@ -2881,7 +2958,7 @@ const STRESS_STEPS = [
   { key: 'lowres', label: '低分辨率', hint: '缩到 44px 再放大' },
   { key: 'noisy', label: '低清 + 噪声', hint: '模拟夜间抓拍' }
 ];
-const STRESS_BASE_SRC = './data/library/person/train/winter_001.jpg';
+const STRESS_BASE_SRC = './assets/demo/winter_selfie.jpg';
 let stressBase = null;
 let stressRunning = false;
 let stressStarted = false;
@@ -2960,7 +3037,11 @@ function paintStressCard(key, canvas, score) {
   if (canvas) {
     const view = card.querySelector('canvas');
     const g = view.getContext('2d');
-    g.drawImage(canvas, 0, 0, view.width, view.height);
+    // 等比铺满（cover），避免把近方形的照片压扁
+    const scale = Math.max(view.width / canvas.width, view.height / canvas.height);
+    const dw = canvas.width * scale, dh = canvas.height * scale;
+    g.clearRect(0, 0, view.width, view.height);
+    g.drawImage(canvas, (view.width - dw) / 2, (view.height - dh) / 2, dw, dh);
     view.style.imageRendering = (key === 'lowres' || key === 'noisy') ? 'pixelated' : 'auto';
   }
   const el = card.querySelector('.stress-score');
