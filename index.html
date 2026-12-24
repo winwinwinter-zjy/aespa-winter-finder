@@ -808,6 +808,75 @@
     transition: border-color .2s ease, box-shadow .2s ease, transform .18s ease;
   }
   .demo-btn:hover { border-color: var(--accent-2); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(216,169,88,.16); }
+  label.demo-btn { display: inline-block; }
+  /* 能力边界实验：五档退化缩略图 + 置信度折线 */
+  .stress-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .stress-item {
+    border: 1px solid #efe2c8; border-radius: 11px; overflow: hidden;
+    background: linear-gradient(180deg, #fffefa, #fbf4e6);
+  }
+  .stress-item canvas { display: block; width: 100%; height: 132px; object-fit: cover; background: #1d1710; }
+  .stress-meta { padding: 6px 7px 8px; }
+  .stress-meta b { display: block; font-size: 11px; color: #8a621f; line-height: 1.4; }
+  .stress-meta span { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); line-height: 1.4; }
+  .stress-score {
+    display: block; margin-top: 5px; font-size: 13px; font-weight: 700;
+    color: #a9721a; font-variant-numeric: tabular-nums;
+  }
+  .stress-score.low { color: var(--bad); }
+  .stress-score.none { color: #9a8458; font-weight: 600; font-size: 10.5px; }
+  .stress-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 18px; margin-top: 16px; align-items: start; }
+  .stress-main { min-width: 0; }
+  .stress-side { min-width: 0; }
+  .stress-side .about-p + .about-p { margin-top: 8px; }
+  .stress-status {
+    margin: 8px 0 0; min-height: 32px; font-size: 11.5px; line-height: 1.65;
+    color: #8a621f; background: #fdf6e6; border: 1px solid #f1e3c7;
+    border-radius: 9px; padding: 7px 10px;
+  }
+  .stress-chart {
+    display: block; width: 100%; height: auto; margin-top: 10px;
+    border-radius: 12px; background: #fbf5e7; border: 1px solid #f0e3c9;
+  }
+  @media (max-width: 860px) {
+    .stress-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stress-item canvas { height: 118px; }
+    .stress-body { grid-template-columns: 1fr; gap: 14px; }
+  }
+  @media (max-width: 520px) {
+    .stress-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* 特征星图：PCA 二维投影 */
+  .fmap-body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr); gap: 16px; align-items: start; }
+  .fmap-wrap {
+    position: relative; border-radius: 14px; overflow: hidden;
+    background: #16100a; border: 1px solid #e6d5b0;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .fmap-wrap canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+  .fmap-legend {
+    position: absolute; left: 12px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px;
+    font-size: 10.5px; color: #c7b994; pointer-events: none;
+  }
+  .fmap-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .fmap-legend i { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+  .fmap-legend .lg-gold { background: #f4cb70; box-shadow: 0 0 8px rgba(244,203,112,.9); }
+  .fmap-legend .lg-gray { background: rgba(206,196,176,.65); }
+  .fmap-legend .lg-ring { background: transparent; border: 1.5px solid #e8c37a; }
+  .fmap-tip {
+    position: absolute; z-index: 3; display: flex; gap: 8px; align-items: center;
+    max-width: 232px; padding: 7px 9px; border-radius: 10px; pointer-events: none;
+    background: rgba(26,18,10,.95); border: 1px solid rgba(244,203,112,.35);
+    box-shadow: 0 10px 24px rgba(0,0,0,.5); transform: translate(-50%, -100%);
+  }
+  .fmap-tip[hidden] { display: none; }
+  .fmap-tip img { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #2b2114; }
+  .fmap-tip b { display: block; font-size: 10.5px; color: #f6d998; line-height: 1.4; }
+  .fmap-tip span { display: block; margin-top: 2px; font-size: 9.5px; color: #b8a884; line-height: 1.45; }
+  .fmap-side { min-width: 0; }
+  .fmap-side .about-p + .about-p { margin-top: 8px; }
+  .fmap-insight { margin: 8px 0 0; min-height: 20px; font-size: 11.5px; font-weight: 600; color: #a9721a; line-height: 1.65; }
+  @media (max-width: 860px) { .fmap-body { grid-template-columns: 1fr; } }
   .demo-status { font-size: 12px; color: var(--muted); }
   .demo-pick { margin: 8px 0 0; min-height: 18px; font-size: 11.5px; color: #8a621f; }
   /* 特征向量演示 */
@@ -947,6 +1016,8 @@
         <button type="button" data-about-jump="about-detect">① 人脸检测</button>
         <button type="button" data-about-jump="about-embed">② 提取特征</button>
         <button type="button" data-about-jump="about-match">③ 比对判定</button>
+        <button type="button" data-about-jump="about-stress">④ 边界实验</button>
+        <button type="button" data-about-jump="about-map">⑤ 特征星图</button>
         <button type="button" data-about-jump="about-innov">项目创新</button>
         <button type="button" data-about-jump="about-limit">边界与隐私</button>
       </nav>
@@ -956,7 +1027,7 @@
     <section class="about-hero">
       <p class="about-eyebrow">相关说明</p>
       <h2 id="about-title">AI 是怎么在一张合照里认出金冬天的？</h2>
-      <p class="about-lead">「寻找叽米蒸」是一个<b>纯前端</b>的人脸识别实验：模型在浏览器里下载、运行，照片在本机解码和比对，不会上传到任何服务器。下面分三个步骤和两个小节，把原理、可以动手试的交互演示，以及项目自己的设计亮点讲清楚。</p>
+      <p class="about-lead">「寻找叽米蒸」是一个<b>纯前端</b>的人脸识别实验：模型在浏览器里下载、运行，照片在本机解码和比对，不会上传到任何服务器。下面分三个步骤讲原理，再配两个可以动手试的实验（退化测试、特征星图），最后交代项目自己的设计亮点与边界。</p>
       <div class="about-chips">
         <span>纯本地推理</span><span>可解释三判据</span><span>人工标定校准</span><span>素材库 × 题库</span>
       </div>
@@ -1068,6 +1139,68 @@
           <p class="about-p"><b>阈值调低</b>：更容易「找到」，但无关的脸也可能被标成目标。</p>
           <p class="about-p">项目里每张脸下方会实时画出三条判据条：<b>分类器</b>（人工标定模型给出的概率）、<b>余弦</b>（与参考集质心的相似度）、<b>最近参考</b>（与最像那张参考照的 L2 距离，参考分界 0.75）。三条互相印证，判据冲突时会提示「结果可能不稳」。</p>
         </div>
+      </div>
+    </section>
+
+    <section class="about-sec" id="about-stress">
+      <h3 class="about-h3"><span class="about-num">04</span>能力边界实验<small>把一张正脸逐步「逼坏」，看置信度怎么掉</small></h3>
+      <div class="about-card">
+          <div class="stress-strip" id="stress-strip"></div>
+          <div class="stress-body">
+            <div class="stress-main">
+              <div class="demo-bar">
+                <button type="button" class="demo-btn" id="stress-run">重跑实验</button>
+                <label class="demo-btn" for="stress-file">用我的照片测</label>
+                <input id="stress-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              </div>
+              <p class="stress-status" id="stress-status">模型就绪后自动开始…</p>
+              <canvas class="stress-chart" id="stress-chart" width="760" height="240" aria-label="置信度随退化程度下降的折线图"></canvas>
+            </div>
+            <div class="stress-side">
+              <p class="about-p"><b>怎么读这张图：</b>横轴从左到右是五种越来越苛刻的情况，纵轴是「最像 Winter 的那张脸」的置信度。曲线掉得越快，说明模型对这类变化越敏感。</p>
+              <p class="about-p">点「用我的照片测」，可以换成自己的照片，看同样五种情况下 AI 还能不能认出它认为的「最像的人」；这时数值只代表趋势，不代表认对了。</p>
+              <ul class="limit-list">
+                <li><b>角度变化</b>用水平压缩模拟侧转，真实侧脸通常比这更糟</li>
+                <li><b>半脸遮挡</b>会破坏人脸关键点的对称性</li>
+                <li><b>低分辨率</b>最致命：检测框都可能定位不到</li>
+                <li>某一档显示「未检测到人脸」，说明模型在这一档已彻底失效</li>
+              </ul>
+            </div>
+          </div>
+          <p class="about-tip">每一档都是真实推理：用浏览器里的同一个模型重新检测、提特征、比对，不是预先写好的数字。默认基准图是参考库里的 winter_001.jpg；虚线是当前判定阈值，跌破它就等于「认不出」。基准档的百分比是模型对这张参考照的自信度，不是 100%。</p>
+      </div>
+    </section>
+
+    <section class="about-sec" id="about-map">
+      <h3 class="about-h3"><span class="about-num">05</span>特征星图<small>把 1024 维压成一张二维地图，看「像」是什么形状</small></h3>
+      <div class="about-card">
+        <div class="fmap-body">
+          <div>
+            <div class="fmap-wrap">
+              <canvas id="fmap-canvas" width="860" height="500" aria-label="人脸特征的二维投影散点图"></canvas>
+              <div class="fmap-legend">
+                <span><i class="lg-gold"></i>Winter 参考特征</span>
+                <span><i class="lg-gray"></i>团体照里的人脸</span>
+                <span><i class="lg-ring"></i>被判为 Winter</span>
+              </div>
+              <div class="fmap-tip" id="fmap-tip" hidden>
+                <img alt="" width="44" height="44">
+                <div><b></b><span></span></div>
+              </div>
+            </div>
+            <div class="demo-bar">
+              <button type="button" class="demo-btn" id="fmap-run">换一批人脸</button>
+              <span class="demo-status" id="fmap-status">模型就绪后自动开始…</span>
+            </div>
+            <p class="fmap-insight" id="fmap-insight"></p>
+          </div>
+          <div class="fmap-side">
+            <p class="about-p">每张脸都会被编码成一条 1024 维向量，人眼看不见它。这里用 <b>PCA（主成分分析）</b>找出所有点里方差最大的两个方向，把每条向量压成平面上的一个坐标。</p>
+            <p class="about-p">真正说明「像不像」的是<b>邻域</b>：把每张脸在 1024 维里最近的几张脸连起来，Winter 的 57 张参考照大多连成链（金色），团体照里的人脸（灰色）多数挂在链外，少数真的被连进链里。</p>
+            <p class="about-p">把鼠标移到点上能看到缩略图和文件名；<b>点一下</b>任意一点，会在自由识图里打开它所在的原图，重新跑一遍完整识别。</p>
+          </div>
+        </div>
+        <p class="about-tip">投影与连线都没用到「谁是 Winter」这个标签。前两个主成分只保留了不到两成的方差：同一张脸的光线、造型差异，可能比人和人之间的差异还大，所以这张图上看到的是链而不是干净的团——它适合看「谁和谁连着」，不适合量绝对远近。团体照里如果出现 Winter 本人，也会自己挂到金色链上。</p>
       </div>
     </section>
 
@@ -2740,6 +2873,790 @@ function initThresholdDemo() {
   sync();
 }
 
+// —— 能力边界实验：对同一张脸做五档退化，逐档真实推理 ——
+const STRESS_STEPS = [
+  { key: 'origin', label: '原图', hint: '正脸、清晰' },
+  { key: 'angle', label: '角度变化', hint: '横向压缩 72%' },
+  { key: 'occlude', label: '半脸遮挡', hint: '右侧 52% 被挡' },
+  { key: 'lowres', label: '低分辨率', hint: '缩到 44px 再放大' },
+  { key: 'noisy', label: '低清 + 噪声', hint: '模拟夜间抓拍' }
+];
+const STRESS_BASE_SRC = './data/library/person/train/winter_001.jpg';
+let stressBase = null;
+let stressRunning = false;
+let stressStarted = false;
+
+function makeStressStrip() {
+  const strip = document.getElementById('stress-strip');
+  if (!strip || strip.dataset.built) return;
+  strip.dataset.built = '1';
+  strip.innerHTML = STRESS_STEPS.map(step => (
+    '<div class="stress-item" data-key="' + step.key + '">' +
+      '<canvas width="200" height="150"></canvas>' +
+      '<div class="stress-meta"><b>' + step.label + '</b><span>' + step.hint + '</span>' +
+      '<em class="stress-score">待测</em></div>' +
+    '</div>'
+  )).join('');
+}
+
+// 生成变体：同尺寸画布，方便逐个送进检测
+function stressVariant(base, key) {
+  const W = 640;
+  const ratio = base.naturalHeight / base.naturalWidth || 1.5;
+  const H = Math.max(240, Math.round(W * ratio));
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#1d1710';
+  g.fillRect(0, 0, W, H);
+  if (key === 'angle') {
+    g.drawImage(base, 0, 0, Math.round(W * 0.72), H);
+  } else if (key === 'occlude') {
+    g.drawImage(base, 0, 0, W, H);
+    g.fillStyle = 'rgba(18,14,8,.97)';
+    g.fillRect(Math.round(W * 0.48), 0, Math.ceil(W * 0.52), H);
+  } else if (key === 'lowres' || key === 'noisy') {
+    const small = document.createElement('canvas');
+    small.width = 44;
+    small.height = Math.max(1, Math.round(H * (44 / W)));
+    const sg = small.getContext('2d');
+    sg.imageSmoothingEnabled = true;
+    sg.drawImage(base, 0, 0, small.width, small.height);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(small, 0, 0, W, H);
+    if (key === 'noisy') {
+      const data = g.getImageData(0, 0, W, H);
+      const px = data.data;
+      const rng = mulberry32(20261224);
+      for (let i = 0; i < px.length; i += 4) {
+        const n = (rng() - 0.5) * 60;
+        px[i] = Math.max(0, Math.min(255, px[i] + n));
+        px[i + 1] = Math.max(0, Math.min(255, px[i + 1] + n));
+        px[i + 2] = Math.max(0, Math.min(255, px[i + 2] + n));
+      }
+      g.putImageData(data, 0, 0);
+    }
+  } else {
+    g.drawImage(base, 0, 0, W, H);
+  }
+  return canvas;
+}
+
+async function stressScore(canvas) {
+  const res = await runDetect(canvas);
+  const faces = (res.face || []).filter(f => f.embedding);
+  if (!faces.length) return { count: 0, confidence: null };
+  let best = -1;
+  for (const f of faces) {
+    const conf = clf ? clfProb(f.embedding) : Math.max(0, 1 - bestDistance(f.embedding));
+    if (conf > best) best = conf;
+  }
+  return { count: faces.length, confidence: best };
+}
+
+function paintStressCard(key, canvas, score) {
+  const card = document.querySelector('.stress-item[data-key="' + key + '"]');
+  if (!card) return;
+  if (canvas) {
+    const view = card.querySelector('canvas');
+    const g = view.getContext('2d');
+    g.drawImage(canvas, 0, 0, view.width, view.height);
+    view.style.imageRendering = (key === 'lowres' || key === 'noisy') ? 'pixelated' : 'auto';
+  }
+  const el = card.querySelector('.stress-score');
+  if (!score) { el.className = 'stress-score'; el.textContent = '…'; return; }
+  if (score.confidence == null) {
+    el.className = 'stress-score none';
+    el.textContent = '未检测到人脸';
+    return;
+  }
+  const pct = Math.round(score.confidence * 100);
+  el.className = 'stress-score' + (pct < 40 ? ' low' : '');
+  el.textContent = pct + '%' + (score.count > 1 ? ' · ' + score.count + ' 张脸' : '');
+}
+
+function drawStressChart(scores) {
+  const c = document.getElementById('stress-chart');
+  if (!c) return;
+  const g = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const padL = 38, padR = 18, padT = 18, padB = 34;
+  g.clearRect(0, 0, W, H);
+  // 网格与纵轴刻度
+  g.font = '11px -apple-system, "Microsoft YaHei", sans-serif';
+  g.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const v = i / 4;
+    const y = padT + (H - padT - padB) * (1 - v);
+    g.strokeStyle = i === 0 ? '#e6d6b4' : '#f0e6d2';
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke();
+    g.fillStyle = '#a89a80';
+    g.textAlign = 'right';
+    g.fillText(Math.round(v * 100) + '%', padL - 8, y);
+  }
+  const n = STRESS_STEPS.length;
+  const stepX = (W - padL - padR) / (n - 1);
+  const yOf = v => padT + (H - padT - padB) * (1 - v);
+  // 当前阈值参考线
+  const th = currentThreshold();
+  const thY = yOf(th);
+  g.save();
+  g.setLineDash([5, 4]);
+  g.strokeStyle = '#c9a25e';
+  g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(padL, thY); g.lineTo(W - padR, thY); g.stroke();
+  g.restore();
+  g.fillStyle = '#b08a4a';
+  g.font = '10px -apple-system, "Microsoft YaHei", sans-serif';
+  g.textAlign = 'left';
+  g.textBaseline = 'bottom';
+  g.fillText('判定阈值 ' + th.toFixed(2), padL + 4, thY - 3);
+  const pts = STRESS_STEPS.map((step, i) => ({
+    x: padL + stepX * i,
+    y: scores[i] && scores[i].confidence != null ? yOf(scores[i].confidence) : null,
+    value: scores[i] ? scores[i].confidence : null,
+    ok: !!(scores[i] && scores[i].confidence != null)
+  }));
+  // 折线（跳过缺失点）
+  g.strokeStyle = '#e8a23a';
+  g.lineWidth = 2.5;
+  g.lineJoin = 'round';
+  g.beginPath();
+  let started = false;
+  pts.forEach(p => {
+    if (!p.ok) { started = false; return; }
+    if (!started) { g.moveTo(p.x, p.y); started = true; }
+    else g.lineTo(p.x, p.y);
+  });
+  g.stroke();
+  // 点与数值
+  pts.forEach((p, i) => {
+    g.fillStyle = '#fffdf6';
+    g.strokeStyle = p.ok ? '#e8a23a' : '#d9c9a8';
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.arc(p.x, p.y == null ? yOf(0) : p.y, 4.5, 0, Math.PI * 2);
+    g.fill(); g.stroke();
+    g.textAlign = 'center';
+    g.textBaseline = 'bottom';
+    if (p.ok) {
+      g.fillStyle = '#8a621f';
+      g.font = '600 11px -apple-system, "Microsoft YaHei", sans-serif';
+      g.fillText(Math.round(p.value * 100) + '%', p.x, (p.y || 0) - 8);
+    } else {
+      g.fillStyle = '#b0a288';
+      g.font = '11px -apple-system, "Microsoft YaHei", sans-serif';
+      g.fillText('—', p.x, yOf(0) - 8);
+    }
+    // 横轴标签
+    g.fillStyle = '#9a8b74';
+    g.font = '10px -apple-system, "Microsoft YaHei", sans-serif';
+    g.textBaseline = 'top';
+    g.fillText(STRESS_STEPS[i].label, p.x, H - padB + 8);
+  });
+}
+
+async function runStressExperiment() {
+  if (stressRunning) return;
+  const status = document.getElementById('stress-status');
+  if (!human || !refs.length) {
+    status.textContent = '模型还没准备好，稍等片刻后再点「重跑实验」';
+    return;
+  }
+  if (!stressBase) {
+    try {
+      stressBase = await loadImage(STRESS_BASE_SRC);
+    } catch (e) {
+      status.textContent = '基准图加载失败：' + e.message;
+      return;
+    }
+  }
+  stressRunning = true;
+  const btn = document.getElementById('stress-run');
+  btn.disabled = true;
+  document.querySelectorAll('.stress-item .stress-score').forEach(el => {
+    el.className = 'stress-score';
+    el.textContent = '…';
+  });
+  const scores = [];
+  const parts = [];
+  try {
+    for (let i = 0; i < STRESS_STEPS.length; i++) {
+      const step = STRESS_STEPS[i];
+      status.textContent = '正在测第 ' + (i + 1) + ' / ' + STRESS_STEPS.length + ' 档：' + step.label;
+      const canvas = stressVariant(stressBase, step.key);
+      paintStressCard(step.key, canvas, null);
+      let score;
+      try {
+        score = await stressScore(canvas);
+      } catch (e) {
+        score = { count: 0, confidence: null, error: e.message };
+      }
+      scores.push(score);
+      paintStressCard(step.key, null, score);
+      drawStressChart(scores);
+      parts.push(step.label + ' ' + (score.confidence == null ? '未检测到' : Math.round(score.confidence * 100) + '%'));
+    }
+    const valid = scores.filter(s => s && s.confidence != null);
+    const dropped = valid.length > 1
+      ? Math.round((valid[0].confidence - valid[valid.length - 1].confidence) * 100) : null;
+    const lost = scores.filter(s => !s || s.confidence == null).length;
+    status.textContent = parts.join(' · ')
+      + (dropped != null ? '（首尾相差 ' + dropped + ' 个百分点' : '')
+      + (lost ? (dropped != null ? '，' : '（') + lost + ' 档已完全失效）' : (dropped != null ? '）' : ''));
+  } finally {
+    stressRunning = false;
+    btn.disabled = false;
+  }
+}
+
+function initStressDemo() {
+  makeStressStrip();
+  const runBtn = document.getElementById('stress-run');
+  if (runBtn && !runBtn.dataset.bound) {
+    runBtn.dataset.bound = '1';
+    runBtn.addEventListener('click', () => runStressExperiment());
+  }
+  const file = document.getElementById('stress-file');
+  if (file && !file.dataset.bound) {
+    file.dataset.bound = '1';
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      try {
+        stressBase = await loadImage(URL.createObjectURL(f));
+      } catch (e) {
+        document.getElementById('stress-status').textContent = '这张图片读不出来：' + e.message;
+        return;
+      }
+      stressStarted = false;
+      runStressExperiment();
+    });
+  }
+  const section = document.getElementById('about-stress');
+  if (!section) return;
+  const kickoff = () => {
+    if (stressStarted) return;
+    stressStarted = true;
+    runStressExperiment();
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { kickoff(); io.disconnect(); }
+    }, { root: aboutEl, threshold: 0.25 });
+    io.observe(section);
+  } else {
+    setTimeout(kickoff, 800);
+  }
+}
+
+// —— 特征星图：把 1024 维特征用 PCA 压到二维，看同一身份是否自成一簇 ——
+const FMAP_W = 860, FMAP_H = 500;
+const FMAP_GROUP_COUNT = 10;
+let fmapState = null;
+
+function fmapEnsure() {
+  if (!fmapState) {
+    fmapState = { points: [], ellipse: null, meta: null, busy: false, started: false, tries: 0, hovered: -1, reveal: 0, raf: 0, offset: 0 };
+  }
+  return fmapState;
+}
+
+function fmapNorm(arr) {
+  let sum = 0;
+  for (let i = 0; i < arr.length; i++) sum += arr[i] * arr[i];
+  const n = Math.sqrt(sum);
+  if (!n || !isFinite(n)) return 0;
+  for (let i = 0; i < arr.length; i++) arr[i] /= n;
+  return n;
+}
+
+// 幂迭代求前两个主成分；返回投影坐标与保留的方差比例
+function fmapPCA(vecs) {
+  const n = vecs.length, d = vecs[0].length;
+  if (n < 8 || !d) return null;
+  const mean = new Float64Array(d);
+  for (const v of vecs) for (let i = 0; i < d; i++) mean[i] += v[i];
+  for (let i = 0; i < d; i++) mean[i] /= n;
+  const centered = vecs.map(v => {
+    const c = new Float32Array(d);
+    for (let i = 0; i < d; i++) c[i] = v[i] - mean[i];
+    return c;
+  });
+  let totalVar = 0;
+  for (const c of centered) for (let i = 0; i < d; i++) totalVar += c[i] * c[i];
+  totalVar /= n;
+  if (!totalVar) return null;
+  const comps = [];
+  for (let k = 0; k < 2; k++) {
+    const v = new Float32Array(d);
+    const rng = mulberry32(90210 + k * 977);
+    for (let i = 0; i < d; i++) v[i] = rng() - 0.5;
+    fmapNorm(v);
+    for (let it = 0; it < 45; it++) {
+      const w = new Float64Array(d);
+      for (const c of centered) {
+        let dot = 0;
+        for (let i = 0; i < d; i++) dot += c[i] * v[i];
+        for (let i = 0; i < d; i++) w[i] += dot * c[i];
+      }
+      for (const pc of comps) {
+        let dot = 0;
+        for (let i = 0; i < d; i++) dot += w[i] * pc[i];
+        for (let i = 0; i < d; i++) w[i] -= dot * pc[i];
+      }
+      if (!fmapNorm(w)) break;
+      v.set(w);
+    }
+    comps.push(v);
+  }
+  const coords = centered.map(c => {
+    let a = 0, b = 0;
+    for (let i = 0; i < d; i++) { a += c[i] * comps[0][i]; b += c[i] * comps[1][i]; }
+    return [a, b];
+  });
+  let kept = 0;
+  for (const p of coords) kept += p[0] * p[0] + p[1] * p[1];
+  return { coords, ratio: Math.min(1, kept / n / totalVar) };
+}
+
+function fmapFaceThumb(img, box) {
+  const w = box[2], h = box[3];
+  const pad = Math.max(w, h) * 0.28;
+  const sx = Math.max(0, box[0] - pad), sy = Math.max(0, box[1] - pad);
+  const sw = Math.min(img.naturalWidth - sx, w + pad * 2);
+  const sh = Math.min(img.naturalHeight - sy, h + pad * 2);
+  const c = document.createElement('canvas');
+  c.width = 88; c.height = 88;
+  const g = c.getContext('2d');
+  if (sw > 0 && sh > 0) g.drawImage(img, sx, sy, sw, sh, 0, 0, 88, 88);
+  return c.toDataURL('image/jpeg', 0.72);
+}
+
+// 把投影坐标铺到画布上，并算出 Winter 簇的椭圆
+function fmapLayout(points, coords) {
+  const padX = 48, padY = 36;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  coords.forEach(c => {
+    if (c[0] < minX) minX = c[0]; if (c[0] > maxX) maxX = c[0];
+    if (c[1] < minY) minY = c[1]; if (c[1] > maxY) maxY = c[1];
+  });
+  const spanX = (maxX - minX) || 1, spanY = (maxY - minY) || 1;
+  points.forEach((p, i) => {
+    p.x = padX + (coords[i][0] - minX) / spanX * (FMAP_W - padX * 2);
+    p.y = padY + (coords[i][1] - minY) / spanY * (FMAP_H - padY * 2);
+  });
+  const wp = points.filter(p => p.kind === 'winter');
+  let ellipse = null;
+  if (wp.length > 4) {
+    let cx = 0, cy = 0;
+    wp.forEach(p => { cx += p.x; cy += p.y; });
+    cx /= wp.length; cy /= wp.length;
+    let sxx = 0, syy = 0, sxy = 0;
+    wp.forEach(p => {
+      const dx = p.x - cx, dy = p.y - cy;
+      sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+    });
+    sxx /= wp.length; syy /= wp.length; sxy /= wp.length;
+    const tr = sxx + syy, det = Math.max(0, sxx * syy - sxy * sxy);
+    const root = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    const l1 = tr / 2 + root, l2 = Math.max(0, tr / 2 - root);
+    ellipse = {
+      cx, cy,
+      rx: Math.max(14, 2.1 * Math.sqrt(l1)),
+      ry: Math.max(14, 2.1 * Math.sqrt(l2)),
+      angle: 0.5 * Math.atan2(2 * sxy, sxx - syy)
+    };
+  }
+  // 连线：Winter 点彼此连最近的两个，被判为 Winter 的灰点连到最近的 Winter
+  const links = [];
+  const winters = points.map((p, i) => ({ p, i })).filter(o => o.p.kind === 'winter');
+  winters.forEach(a => {
+    winters
+      .filter(b => b.i !== a.i)
+      .map(b => ({ b, d: (a.p.x - b.p.x) ** 2 + (a.p.y - b.p.y) ** 2 }))
+      .sort((u, v) => u.d - v.d)
+      .slice(0, 2)
+      .forEach(o => links.push([a.i, o.b.i]));
+  });
+  points.forEach((p, i) => {
+    if (p.kind === 'winter' || !p.near || !winters.length) return;
+    let best = winters[0], bd = Infinity;
+    winters.forEach(o => {
+      const d = (o.p.x - p.x) ** 2 + (o.p.y - p.y) ** 2;
+      if (d < bd) { bd = d; best = o; }
+    });
+    links.push([i, best.i]);
+  });
+  return { ellipse, links };
+}
+
+// 全维空间里的近邻纯度：Winter 参考照最近的 k 张脸里，仍有多少是 Winter
+function fmapPurity(points, k) {
+  const idx = points.map((p, i) => i).filter(i => points[i].kind === 'winter');
+  if (!idx.length) return 0;
+  let total = 0;
+  for (const i of idx) {
+    const a = points[i].vec;
+    const near = [];
+    points.forEach((q, j) => {
+      if (i === j) return;
+      const b = q.vec;
+      let dot = 0, na = 0, nb = 0;
+      for (let t = 0; t < a.length; t++) {
+        dot += a[t] * b[t]; na += a[t] * a[t]; nb += b[t] * b[t];
+      }
+      near.push([1 - dot / Math.sqrt(na * nb || 1), j]);
+    });
+    near.sort((u, v) => u[0] - v[0]);
+    total += near.slice(0, k).filter(o => points[o[1]].kind === 'winter').length / k;
+  }
+  return total / idx.length;
+}
+
+function fmapDraw() {
+  const st = fmapState;
+  const c = document.getElementById('fmap-canvas');
+  if (!st || !c) return;
+  const g = c.getContext('2d');
+  const dpr = c.width / FMAP_W || 1;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, FMAP_W, FMAP_H);
+  const bg = g.createRadialGradient(FMAP_W * 0.44, FMAP_H * 0.36, 24, FMAP_W * 0.5, FMAP_H * 0.52, FMAP_W * 0.8);
+  bg.addColorStop(0, '#2c2114');
+  bg.addColorStop(1, '#140e08');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, FMAP_W, FMAP_H);
+  g.fillStyle = 'rgba(255,255,255,.035)';
+  for (let x = 24; x < FMAP_W; x += 32) {
+    for (let y = 20; y < FMAP_H; y += 32) {
+      g.beginPath(); g.arc(x, y, 1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  if (!st.points.length) {
+    g.fillStyle = '#9c8a68';
+    g.font = '13px -apple-system, "Microsoft YaHei", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(st.busy ? '正在提取人脸特征…' : '等待数据…', FMAP_W / 2, FMAP_H / 2);
+    return;
+  }
+  const ease = 1 - Math.pow(1 - st.reveal, 3);
+  if (st.ellipse) {
+    g.save();
+    g.globalAlpha = ease * 0.9;
+    g.beginPath();
+    g.ellipse(st.ellipse.cx, st.ellipse.cy, st.ellipse.rx, st.ellipse.ry, st.ellipse.angle, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(244,203,112,.04)';
+    g.fill();
+    g.setLineDash([5, 5]);
+    g.strokeStyle = 'rgba(244,203,112,.24)';
+    g.lineWidth = 1.2;
+    g.stroke();
+    g.restore();
+  }
+  // 柔光星云：每个 Winter 点铺一层低透明度的暖光
+  if (!st.glow) {
+    const s = document.createElement('canvas');
+    s.width = 52; s.height = 52;
+    const sg = s.getContext('2d');
+    const grd = sg.createRadialGradient(26, 26, 0, 26, 26, 26);
+    grd.addColorStop(0, 'rgba(244,203,112,.16)');
+    grd.addColorStop(1, 'rgba(244,203,112,0)');
+    sg.fillStyle = grd;
+    sg.fillRect(0, 0, 52, 52);
+    st.glow = s;
+  }
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = ease;
+  st.points.forEach(p => { if (p.kind === 'winter') g.drawImage(st.glow, p.x - 26, p.y - 26); });
+  g.restore();
+  // 邻域连线
+  if (st.links && st.links.length) {
+    g.save();
+    g.lineWidth = 1;
+    g.strokeStyle = 'rgba(244,203,112,' + (0.16 * ease).toFixed(3) + ')';
+    g.beginPath();
+    st.links.forEach(l => {
+      const a = st.points[l[0]], b = st.points[l[1]];
+      if (!a || !b) return;
+      g.moveTo(a.x, a.y);
+      g.lineTo(b.x, b.y);
+    });
+    g.stroke();
+    g.restore();
+  }
+  const dot = p => {
+    if (p.kind === 'winter') {
+      g.globalAlpha = ease;
+      g.shadowColor = 'rgba(244,203,112,.85)';
+      g.shadowBlur = 9;
+      g.fillStyle = '#f4cb70';
+      g.beginPath(); g.arc(p.x, p.y, 3.4, 0, Math.PI * 2); g.fill();
+      g.shadowBlur = 0;
+      g.globalAlpha = 1;
+    } else if (p.near) {
+      g.globalAlpha = ease * 0.95;
+      g.fillStyle = '#3a2c18';
+      g.strokeStyle = '#e8c37a';
+      g.lineWidth = 1.5;
+      g.beginPath(); g.arc(p.x, p.y, 3.6, 0, Math.PI * 2);
+      g.fill(); g.stroke();
+      g.globalAlpha = 1;
+    } else {
+      g.globalAlpha = ease * 0.85;
+      g.fillStyle = 'rgba(190,200,214,.85)';
+      g.beginPath(); g.arc(p.x, p.y, 2.6, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1;
+    }
+  };
+  st.points.forEach(p => { if (p.kind !== 'winter') dot(p); });
+  st.points.forEach(p => { if (p.kind === 'winter') dot(p); });
+  const hp = st.points[st.hovered];
+  if (hp) {
+    g.strokeStyle = 'rgba(255,247,226,.8)';
+    g.lineWidth = 1.2;
+    g.beginPath(); g.arc(hp.x, hp.y, 8, 0, Math.PI * 2); g.stroke();
+    const label = hp.short || hp.label;
+    g.font = '600 11px -apple-system, "Microsoft YaHei", sans-serif';
+    const tw = g.measureText(label).width;
+    const bw = tw + 14, bh = 18;
+    let bx = Math.max(6, Math.min(FMAP_W - bw - 6, hp.x - bw / 2));
+    let by = Math.max(6, hp.y - 30);
+    g.fillStyle = 'rgba(26,18,10,.93)';
+    g.beginPath();
+    if (g.roundRect) g.roundRect(bx, by, bw, bh, 6);
+    else g.rect(bx, by, bw, bh);
+    g.fill();
+    g.strokeStyle = 'rgba(244,203,112,.4)';
+    g.stroke();
+    g.fillStyle = '#f6d998';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(label, bx + bw / 2, by + bh / 2 + 0.5);
+  }
+  if (c.clientWidth > 560) {
+    g.fillStyle = 'rgba(184,168,132,.55)';
+    g.font = '10px -apple-system, "Microsoft YaHei", sans-serif';
+    g.textAlign = 'right';
+    g.textBaseline = 'bottom';
+    g.fillText('前两个主成分 · 二维投影示意', FMAP_W - 12, FMAP_H - 10);
+  }
+}
+
+function fmapAnimate() {
+  const st = fmapState;
+  if (!st) return;
+  if (st.raf) cancelAnimationFrame(st.raf);
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    st.reveal = 1;
+    fmapDraw();
+    return;
+  }
+  st.reveal = 0;
+  const tick = () => {
+    st.reveal = Math.min(1, st.reveal + 0.055);
+    fmapDraw();
+    st.raf = st.reveal < 1 ? requestAnimationFrame(tick) : 0;
+  };
+  st.raf = requestAnimationFrame(tick);
+}
+
+function fmapHoverTip(index) {
+  const st = fmapState;
+  const tip = document.getElementById('fmap-tip');
+  const canvasEl = document.getElementById('fmap-canvas');
+  if (!tip || !canvasEl) return;
+  const p = st && st.points[index];
+  if (!p) { tip.hidden = true; return; }
+  const img = tip.querySelector('img');
+  const title = tip.querySelector('b');
+  const sub = tip.querySelector('span');
+  if (img.getAttribute('src') !== p.thumb) img.src = p.thumb;
+  title.textContent = p.label;
+  sub.textContent = p.sub + (p.kind === 'other' && p.near ? ' · 判为 Winter' : '');
+  const cw = canvasEl.clientWidth, ch = canvasEl.clientHeight;
+  if (!cw || !ch) { tip.hidden = true; return; }
+  const left = Math.max(74, Math.min(cw - 74, p.x / FMAP_W * cw));
+  const top = Math.max(58, p.y / FMAP_H * ch - 10);
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+  tip.hidden = false;
+}
+
+async function fmapOpenPoint(p) {
+  if (!p || !p.src) return;
+  try {
+    const img = await loadImage(p.src);
+    setMode('free');
+    closeAbout();
+    await analyzeImage(img);
+  } catch (e) {
+    console.warn('星图跳转失败', e);
+  }
+}
+
+async function runFmapExperiment() {
+  const st = fmapEnsure();
+  if (st.busy) return;
+  const status = document.getElementById('fmap-status');
+  const insight = document.getElementById('fmap-insight');
+  if (!status) return;
+  if (!human || !refs.length) {
+    status.textContent = '模型还没准备好，稍等片刻后再点「换一批人脸」';
+    return;
+  }
+  st.busy = true;
+  st.hovered = -1;
+  const tip = document.getElementById('fmap-tip');
+  if (tip) tip.hidden = true;
+  const btn = document.getElementById('fmap-run');
+  if (btn) btn.disabled = true;
+  try {
+    const winters = refs.map(r => ({
+      kind: 'winter',
+      label: r.name,
+      short: r.name.replace(/\.[^.]+$/, ''),
+      sub: 'Winter 的参考特征',
+      thumb: REF_DIR + r.name,
+      src: REF_DIR + r.name,
+      vec: r.vec
+    }));
+    const groups = (library.items || []).filter(it => it.cat === 'group');
+    const picks = [];
+    if (groups.length) {
+      const stride = Math.max(1, Math.round(groups.length / FMAP_GROUP_COUNT));
+      for (let k = 0; k < FMAP_GROUP_COUNT; k++) {
+        const item = groups[(st.offset + k * stride) % groups.length];
+        if (item && !picks.includes(item)) picks.push(item);
+        if (picks.length >= Math.min(FMAP_GROUP_COUNT, groups.length)) break;
+      }
+    }
+    const others = [];
+    for (let i = 0; i < picks.length; i++) {
+      status.textContent = '正在提取团体照人脸 ' + (i + 1) + ' / ' + picks.length + '…';
+      let img = null, res = null;
+      try { img = await loadImage(libSrc(picks[i])); } catch (e) { continue; }
+      try { res = await runDetect(img); } catch (e) { continue; }
+      const faces = (res.face || []).filter(f => f.embedding)
+        .sort((a, b) => b.box[2] * b.box[3] - a.box[2] * a.box[3]).slice(0, 6);
+      faces.forEach((f, idx) => {
+        let prob = null, dist = 1;
+        try { prob = clf ? clfProb(f.embedding) : null; } catch (e) { prob = null; }
+        try { dist = bestDistance(f.embedding); } catch (e) { dist = 1; }
+        others.push({
+          kind: 'other',
+          label: libName(picks[i]) + ' 第 ' + (idx + 1) + ' 张脸',
+          short: libName(picks[i]),
+          sub: '距 Winter 最近余弦距离 ' + dist.toFixed(2),
+          thumb: fmapFaceThumb(img, f.box),
+          src: libSrc(picks[i]),
+          vec: f.embedding,
+          near: prob != null ? prob >= 0.5 : dist <= 0.4
+        });
+      });
+      status.textContent = '已提取 ' + others.length + ' 张人脸…';
+    }
+    const all = winters.concat(others);
+    if (all.length < 8) {
+      status.textContent = others.length ? '人脸太少，点「换一批人脸」再试' : '这批团体照没检测到人脸，点「换一批人脸」再试';
+      return;
+    }
+    status.textContent = '正在做 PCA 降维…';
+    await new Promise(done => setTimeout(done, 0));
+    const proj = fmapPCA(all.map(p => p.vec));
+    if (!proj) { status.textContent = '特征维度异常，没法投影'; return; }
+    const layout = fmapLayout(all, proj.coords);
+    st.ellipse = layout.ellipse;
+    st.links = layout.links;
+    st.points = all;
+    const nearN = others.filter(p => p.near).length;
+    const purity = fmapPurity(all, 5);
+    st.meta = { ratio: proj.ratio, winter: winters.length, other: others.length, near: nearN, purity };
+    status.textContent = winters.length + ' 张 Winter 参考特征 · ' + others.length + ' 张团体照人脸（来自 ' + picks.length + ' 张合照）· 前两个主成分保留 ' + Math.round(proj.ratio * 100) + '% 方差';
+    insight.textContent = '在 1024 维里找每张 Winter 参考照最近的 5 张脸，平均 ' + Math.round(purity * 100) + '% 仍是 Winter 自己'
+      + (nearN ? '；金环的 ' + nearN + ' 张团体照人脸也被连进了金色链。' : '；这次抽到的团体照里没有 Winter 本人，灰点都挂在链外。');
+    fmapAnimate();
+  } finally {
+    st.busy = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+function initFmapDemo() {
+  const canvasEl = document.getElementById('fmap-canvas');
+  if (!canvasEl || canvasEl.dataset.fmap) return;
+  canvasEl.dataset.fmap = '1';
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvasEl.width = Math.round(FMAP_W * dpr);
+  canvasEl.height = Math.round(FMAP_H * dpr);
+  const nearest = ev => {
+    const st = fmapState;
+    if (!st || !st.points.length) return -1;
+    const rect = canvasEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return -1;
+    const x = (ev.clientX - rect.left) / rect.width * FMAP_W;
+    const y = (ev.clientY - rect.top) / rect.height * FMAP_H;
+    let best = -1, bestD = 15 * 15;
+    st.points.forEach((p, i) => {
+      const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  };
+  canvasEl.addEventListener('mousemove', ev => {
+    const st = fmapState;
+    if (!st) return;
+    const idx = nearest(ev);
+    if (idx !== st.hovered) { st.hovered = idx; fmapDraw(); }
+    fmapHoverTip(idx);
+  });
+  canvasEl.addEventListener('mouseleave', () => {
+    const st = fmapState;
+    if (st && st.hovered !== -1) { st.hovered = -1; fmapDraw(); }
+    const tip = document.getElementById('fmap-tip');
+    if (tip) tip.hidden = true;
+  });
+  canvasEl.addEventListener('click', ev => {
+    const st = fmapState;
+    if (!st) return;
+    const idx = nearest(ev);
+    if (idx >= 0) fmapOpenPoint(st.points[idx]);
+  });
+  const runBtn = document.getElementById('fmap-run');
+  if (runBtn && !runBtn.dataset.bound) {
+    runBtn.dataset.bound = '1';
+    runBtn.addEventListener('click', () => {
+      const st = fmapEnsure();
+      st.offset += 3;
+      runFmapExperiment();
+    });
+  }
+  const section = document.getElementById('about-map');
+  if (!section) return;
+  const kickoff = () => {
+    const st = fmapEnsure();
+    if (st.started) return;
+    if (!human || !refs.length || !(library.items || []).length) {
+      if (st.tries++ > 60) return;
+      setTimeout(kickoff, 700);
+      return;
+    }
+    st.started = true;
+    runFmapExperiment();
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { kickoff(); io.disconnect(); }
+    }, { root: aboutEl, threshold: 0.2 });
+    io.observe(section);
+  } else {
+    setTimeout(kickoff, 900);
+  }
+}
+
 function initAboutDemos() {
   if (aboutDemosReady) return;
   aboutDemosReady = true;
@@ -2755,6 +3672,8 @@ function initAboutDemos() {
   }
   initEmbedDemo();
   initThresholdDemo();
+  initStressDemo();
+  initFmapDemo();
   document.getElementById('embed-diff').addEventListener('input', (ev) => {
     document.getElementById('embed-diff-val').textContent = ev.target.value + '%';
     drawEmbedDemo(parseFloat(ev.target.value) / 100);
