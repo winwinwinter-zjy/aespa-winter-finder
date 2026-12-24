@@ -853,7 +853,7 @@
     background: #16100a; border: 1px solid #e6d5b0;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
   }
-  .fmap-wrap canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+  .fmap-wrap canvas { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: manipulation; }
   .fmap-legend {
     position: absolute; left: 12px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px;
     font-size: 10.5px; color: #c7b994; pointer-events: none;
@@ -865,7 +865,7 @@
   .fmap-legend .lg-ring { background: transparent; border: 1.5px solid #e8c37a; }
   .fmap-tip {
     position: absolute; z-index: 3; display: flex; gap: 8px; align-items: center;
-    max-width: 232px; padding: 7px 9px; border-radius: 10px; pointer-events: none;
+    max-width: min(248px, calc(100% - 16px)); padding: 7px 9px; border-radius: 10px; pointer-events: none;
     background: rgba(26,18,10,.95); border: 1px solid rgba(244,203,112,.35);
     box-shadow: 0 10px 24px rgba(0,0,0,.5); transform: translate(-50%, -100%);
   }
@@ -1212,7 +1212,7 @@
           <div class="fmap-side">
             <p class="about-p">每张脸都会被编码成一条 1024 维向量，人眼看不见它。这里用 <b>PCA（主成分分析）</b>找出所有点里方差最大的两个方向，把每条向量压成平面上的一个坐标。</p>
             <p class="about-p">真正说明「像不像」的是<b>邻域</b>：把每张脸在 1024 维里最近的几张脸连起来，Winter 的 57 张参考照大多连成链（金色），团体照里的人脸（灰色）多数挂在链外，少数真的被连进链里。</p>
-            <p class="about-p">把鼠标移到点上能看到缩略图和文件名；<b>点一下</b>任意一点，会在自由识图里打开它所在的原图，重新跑一遍完整识别。</p>
+            <p class="about-p">把鼠标移到点上（手机上点一下）能看到缩略图和文件名；<b>再点一下</b>，会在自由识图里打开它所在的原图，重新跑一遍完整识别。</p>
           </div>
         </div>
         <p class="about-tip">投影与连线都没用到「谁是 Winter」这个标签。前两个主成分只保留了不到两成的方差：同一张脸的光线、造型差异，可能比人和人之间的差异还大，所以这张图上看到的是链而不是干净的团——它适合看「谁和谁连着」，不适合量绝对远近。团体照里如果出现 Winter 本人，也会自己挂到金色链上。</p>
@@ -3239,7 +3239,7 @@ let fmapState = null;
 
 function fmapEnsure() {
   if (!fmapState) {
-    fmapState = { points: [], ellipse: null, meta: null, busy: false, started: false, tries: 0, hovered: -1, reveal: 0, raf: 0, offset: 0 };
+    fmapState = { points: [], ellipse: null, meta: null, busy: false, started: false, tries: 0, hovered: -1, picked: -1, reveal: 0, raf: 0, offset: 0 };
   }
   return fmapState;
 }
@@ -3500,23 +3500,27 @@ function fmapDraw() {
     g.strokeStyle = 'rgba(255,247,226,.8)';
     g.lineWidth = 1.2;
     g.beginPath(); g.arc(hp.x, hp.y, 8, 0, Math.PI * 2); g.stroke();
-    const label = hp.short || hp.label;
-    g.font = '600 11px -apple-system, "Microsoft YaHei", sans-serif';
-    const tw = g.measureText(label).width;
-    const bw = tw + 14, bh = 18;
-    let bx = Math.max(6, Math.min(FMAP_W - bw - 6, hp.x - bw / 2));
-    let by = Math.max(6, hp.y - 30);
-    g.fillStyle = 'rgba(26,18,10,.93)';
-    g.beginPath();
-    if (g.roundRect) g.roundRect(bx, by, bw, bh, 6);
-    else g.rect(bx, by, bw, bh);
-    g.fill();
-    g.strokeStyle = 'rgba(244,203,112,.4)';
-    g.stroke();
-    g.fillStyle = '#f6d998';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(label, bx + bw / 2, by + bh / 2 + 0.5);
+    const tipEl = document.getElementById('fmap-tip');
+    // 提示卡片已经显示文件名时，画布上就不再重复画小标签
+    if (!tipEl || tipEl.hidden) {
+      const label = hp.short || hp.label;
+      g.font = '600 11px -apple-system, "Microsoft YaHei", sans-serif';
+      const tw = g.measureText(label).width;
+      const bw = tw + 14, bh = 18;
+      let bx = Math.max(6, Math.min(FMAP_W - bw - 6, hp.x - bw / 2));
+      let by = Math.max(6, hp.y - 30);
+      g.fillStyle = 'rgba(26,18,10,.93)';
+      g.beginPath();
+      if (g.roundRect) g.roundRect(bx, by, bw, bh, 6);
+      else g.rect(bx, by, bw, bh);
+      g.fill();
+      g.strokeStyle = 'rgba(244,203,112,.4)';
+      g.stroke();
+      g.fillStyle = '#f6d998';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(label, bx + bw / 2, by + bh / 2 + 0.5);
+    }
   }
   if (c.clientWidth > 560) {
     g.fillStyle = 'rgba(184,168,132,.55)';
@@ -3560,11 +3564,14 @@ function fmapHoverTip(index) {
   sub.textContent = p.sub + (p.kind === 'other' && p.near ? ' · 判为 Winter' : '');
   const cw = canvasEl.clientWidth, ch = canvasEl.clientHeight;
   if (!cw || !ch) { tip.hidden = true; return; }
-  const left = Math.max(74, Math.min(cw - 74, p.x / FMAP_W * cw));
-  const top = Math.max(58, p.y / FMAP_H * ch - 10);
+  tip.hidden = false;
+  // 先显示再量宽度，避免提示框在小屏上被画布边缘裁掉
+  const tw = tip.offsetWidth || 200, th = tip.offsetHeight || 56;
+  const half = Math.min(tw / 2 + 6, cw / 2);
+  const left = Math.max(half, Math.min(cw - half, p.x / FMAP_W * cw));
+  const top = Math.max(th + 6, Math.min(ch - 6, p.y / FMAP_H * ch - 10));
   tip.style.left = left + 'px';
   tip.style.top = top + 'px';
-  tip.hidden = false;
 }
 
 async function fmapOpenPoint(p) {
@@ -3591,6 +3598,7 @@ async function runFmapExperiment() {
   }
   st.busy = true;
   st.hovered = -1;
+  st.picked = -1;
   const tip = document.getElementById('fmap-tip');
   if (tip) tip.hidden = true;
   const btn = document.getElementById('fmap-run');
@@ -3600,7 +3608,7 @@ async function runFmapExperiment() {
       kind: 'winter',
       label: r.name,
       short: r.name.replace(/\.[^.]+$/, ''),
-      sub: 'Winter 的参考特征',
+      sub: 'Winter 参考照',
       thumb: REF_DIR + r.name,
       src: REF_DIR + r.name,
       vec: r.vec
@@ -3691,20 +3699,53 @@ function initFmapDemo() {
     const st = fmapState;
     if (!st) return;
     const idx = nearest(ev);
-    if (idx !== st.hovered) { st.hovered = idx; fmapDraw(); }
     fmapHoverTip(idx);
+    if (idx !== st.hovered) { st.hovered = idx; fmapDraw(); }
   });
   canvasEl.addEventListener('mouseleave', () => {
     const st = fmapState;
-    if (st && st.hovered !== -1) { st.hovered = -1; fmapDraw(); }
     const tip = document.getElementById('fmap-tip');
     if (tip) tip.hidden = true;
+    if (st && st.hovered !== -1) { st.hovered = -1; fmapDraw(); }
   });
+  // 触屏：第一次点先预览，再点同一个点才打开原图；滑动不算点击
+  let touchAt = 0;
+  let touchMoved = false;
+  let touchStart = null;
+  canvasEl.addEventListener('touchstart', ev => {
+    const t = ev.touches[0];
+    touchAt = Date.now();
+    touchMoved = false;
+    touchStart = t ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  canvasEl.addEventListener('touchmove', ev => {
+    const t = ev.touches[0];
+    if (!t || !touchStart) return;
+    if (Math.hypot(t.clientX - touchStart.x, t.clientY - touchStart.y) > 10) touchMoved = true;
+  }, { passive: true });
   canvasEl.addEventListener('click', ev => {
     const st = fmapState;
-    if (!st) return;
+    if (!st || !st.points.length) return;
+    const tip = document.getElementById('fmap-tip');
+    const fromTouch = !touchMoved && Date.now() - touchAt < 900;
     const idx = nearest(ev);
-    if (idx >= 0) fmapOpenPoint(st.points[idx]);
+    if (idx < 0) {
+      if (fromTouch) {
+        st.hovered = -1;
+        st.picked = -1;
+        if (tip) tip.hidden = true;
+        fmapDraw();
+      }
+      return;
+    }
+    if (fromTouch && st.picked !== idx) {
+      st.picked = idx;
+      st.hovered = idx;
+      fmapHoverTip(idx);
+      fmapDraw();
+      return;
+    }
+    fmapOpenPoint(st.points[idx]);
   });
   const runBtn = document.getElementById('fmap-run');
   if (runBtn && !runBtn.dataset.bound) {
